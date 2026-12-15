@@ -92,7 +92,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 1.5);
       line.set({}, {}, SCROLL);
     },
-    { scope: section, dependencies: [runs], revertOnUpdate: true },
+    { scope: section, dependencies: [runs, wide], revertOnUpdate: true },
   );
 
   useStageAnchor(runs, ["capabilities"]);
@@ -115,7 +115,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
             <picture className="block size-full">
               {/* Short windows do not run the film. The wide still leaves the headline clear there. */}
               <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
-              <img data-testid="poster" src="/film/phone/poster.webp" alt="" fetchPriority="high" className="size-full object-cover group-data-ready/stage:invisible [@media(max-height:599px)]:translate-x-[16%]" />
+              <img data-testid="poster" src="/film/phone/poster.webp" alt="" fetchPriority="high" className="size-full object-cover group-data-ready/stage:invisible" />
             </picture>
             {runs && (
               <FrameCanvas

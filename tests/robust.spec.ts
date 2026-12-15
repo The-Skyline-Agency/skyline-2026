@@ -134,6 +134,17 @@ test("a quick resize never leaves the cover or a hidden stone behind", async ({ 
   await expect(page.locator("[data-beat=hero] > div").first()).toHaveCSS("opacity", "1");
 });
 
+test("the ripple loop never covers the film after the window widens", async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/");
+  await expect(page.getByTestId("preloader")).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator("[data-loop]")).toHaveCount(1);
+  await goTo(page, 1);
+  await expect(page.locator("[data-loop]")).toHaveCSS("opacity", "0");
+});
+
 test("the open menu closes when the window grows past it", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto("/");
