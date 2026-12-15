@@ -15,7 +15,6 @@ export const hero = {
   trackers: [
     { chip: "Specimen 01", readout: ["Dallas, TX", "32.7767 N, 96.7970 W"] },
     { chip: "Strategy", readout: ["Research, positioning,", "naming, voice"] },
-    { chip: "Design" },
     {},
   ],
 };
