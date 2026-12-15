@@ -12,3 +12,11 @@ All made in Google Flow with Nano Banana 3 on 2026-12-15, 2720 x 1530, 0 credits
 | `docs/storyboard/v1-organic/k3.jpg` | `v1-organic/k2.jpg` as reference | Close-up of the moss, dark hollow in the centre |
 
 Full prompts are stored with each image in the Flow project "Skyline" ("Reutilizar comando" on the image).
+
+## Video
+
+Google Flow, Veo 3.1 Lite, first and last frame, 8 s, 720p, downloaded at 1080p ("Aprimorada"). Source clips live in `assets/film/` (not committed).
+
+| Clip | From, to | Credits | Prompt, short form |
+|---|---|---|---|
+| B | K1, K2 | 10 | Camera orbits slowly to the right around one rigid stone, all parts stay in place, flat dark green ground, no cuts |

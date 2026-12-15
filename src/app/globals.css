@@ -96,3 +96,33 @@
   background: rgb(255 255 255 / 0.16);
   backdrop-filter: blur(12px);
 }
+
+/* Scroll reveals, driven by src/components/ui/reveal.tsx. */
+[data-reveal][data-shown="false"] {
+  opacity: 0;
+  translate: 0 40px;
+}
+[data-reveal="panel"][data-shown="false"] {
+  scale: 0;
+  translate: 0 200px;
+}
+[data-reveal="pop"][data-shown="false"] {
+  scale: 0;
+  translate: none;
+}
+[data-reveal][data-shown="true"] {
+  transition:
+    opacity 0.5s var(--ease-text),
+    translate 0.5s var(--ease-text);
+}
+[data-reveal="panel"][data-shown="true"] {
+  transition:
+    opacity 0.2s linear,
+    scale 0.7s var(--ease-panel),
+    translate 0.7s var(--ease-panel);
+}
+[data-reveal="pop"][data-shown="true"] {
+  transition:
+    opacity 0.2s linear,
+    scale 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
