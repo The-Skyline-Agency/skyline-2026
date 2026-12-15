@@ -20,3 +20,34 @@ Google Flow, Veo 3.1 Lite, first and last frame, 8 s, 720p, downloaded at 1080p 
 | Clip | From, to | Credits | Prompt, short form |
 |---|---|---|---|
 | B | K1, K2 | 10 | Camera orbits slowly to the right around one rigid stone, all parts stay in place, flat dark green ground, no cuts |
+| C | K2, K3 | 10 | Slow straight push-in to the stone's face until moss, cables and boards fill the frame around a dark hollow |
+| `world-one` | `assets/stills`, fern landscape, same first and last | 10 | Static camera, ferns sway, mist drifts, sensor nodes stay still |
+| `world-two` | `assets/stills`, hillside, same first and last | 10 | Static camera, low shrubs move, clouds drift |
+| `footer` | `assets/stills`, night moss, same first and last | 10 | Static camera, ferns sway, lime lights dim and brighten, mist |
+
+Credits spent: 50. `scripts/film/build-frames.mjs` turns B and C into `public/film/`, `scripts/film/build-media.mjs` makes the rest of `public/media/`.
+
+## Page stills
+
+Google Flow, Nano Banana 3, 0 credits each.
+
+| File in `public/media/` | Prompt, short form |
+|---|---|
+| `world-one.webp` | Misty fern landscape with cables and small aluminium sensor nodes |
+| `world-two.webp` | Hillside with boulders, low shrubs and a cable under a pale sky |
+| `footer.webp` | Night macro of moss and ferns with black cables and lime status lights |
+| `armature.webp` | Slim aluminium armature with five glass vessels, each holding a plant wired to a circuit board, on black |
+| `blossom.webp` | Huge glass blossom with circuit veins in its petals, on black |
+| `vessel.webp`, `macro-gills.webp` | One glass vessel with glowing gills behind glass, on black |
+| `stone-1.webp` to `stone-3.webp` | Three loose mossy stones with a circuit fragment, on flat dark green |
+| `macro-board.webp` | Crop of `docs/storyboard/k3.jpg` |
+| `mist.webp` | Wide bank of grey fog on pure black, used with screen blending |
+
+## Stock
+
+Magnific, License = Free, downloaded 2026-12-15.
+
+| File in `public/media/` | Author | Source |
+|---|---|---|
+| `leaf.webp` | wirestock | https://www.magnific.com/free-photo/vertical-closeup-shot-fresh-green-leaves-with-many-dewdrops-them_9282968.htm |
+| `fields.webp` | muhammad.abdullah | https://www.magnific.com/free-photo/aerial-view-curved-green-agricultural-fields_426433979.htm |

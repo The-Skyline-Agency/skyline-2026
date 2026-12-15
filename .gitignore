@@ -61,8 +61,8 @@ wp-vet/
 # executor scratch
 /.superpowers/
 
-# film source clips (large), rebuilt or re-downloaded
-/assets/film/
+# source clips and stills (large), listed in docs/media-sources.md
+/assets/
 
 # playwright
 /test-results/
