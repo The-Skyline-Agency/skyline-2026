@@ -6,7 +6,7 @@ import { prefersReduced } from "@/lib/motion";
 export type Tracker = { chip?: string; readout?: string[] };
 
 /** Where the squares may go, in fractions of the hero: over the object, clear of the headline and the scroll cue. */
-const ZONE = { desktop: { x: [0.42, 0.82], y: [0.2, 0.76] }, phone: { x: [0.08, 0.7], y: [0.4, 0.72] } };
+const ZONE = { desktop: { x: [0.42, 0.82], y: [0.2, 0.76] }, phone: { x: [0.06, 0.5], y: [0.4, 0.66] } };
 const READOUT_CHARS = 120; // the readout stops typing after about four lines
 
 const between = (min: number, max: number) => min + Math.random() * (max - min);
@@ -90,7 +90,7 @@ export function Trackers({ items, className = "" }: { items: Tracker[]; classNam
   return (
     <div ref={root} aria-hidden className={`pointer-events-none text-label text-[0.6875rem] text-white ${className}`}>
       <div data-box className={box}>
-        <div className="absolute top-[30%] left-full ml-6 w-56">
+        <div className="absolute top-full left-0 mt-2 w-44 md:top-[30%] md:left-full md:mt-0 md:ml-6 md:w-56">
           {lead?.chip && <span className={chip}>{lead.chip}</span>}
           <p data-readout className="mt-3 leading-tight" />
         </div>
