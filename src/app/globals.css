@@ -176,3 +176,6 @@
   from { translate: -12% 0; }
   to { translate: 12% 0; }
 }
+@keyframes grow-down {
+  from { scale: 1 0; }
+}

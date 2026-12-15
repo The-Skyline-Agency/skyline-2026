@@ -6,7 +6,7 @@ test.describe("wide screens", () => {
   test("a dropdown opens from the keyboard and Escape gives focus back", async ({ page }) => {
     await page.goto("/");
     const services = page.getByRole("button", { name: "Services" });
-    const item = page.getByRole("navigation").getByRole("link", { name: "Launch a brand" });
+    const item = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Launch a brand" });
     await expect(item).toBeHidden();
     await services.focus();
     await page.keyboard.press("Enter");
@@ -23,7 +23,7 @@ test.describe("wide screens", () => {
 
   test("a dropdown opens on hover and closes when the pointer leaves", async ({ page }) => {
     await page.goto("/");
-    const item = page.getByRole("navigation").getByRole("link", { name: "Case studies" });
+    const item = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Case studies" });
     await page.getByRole("button", { name: "Work" }).hover();
     await expect(item).toBeVisible();
     await page.mouse.move(700, 700);
@@ -49,4 +49,15 @@ test.describe("phones", () => {
     await expect.poll(top).toBeLessThanOrEqual(72);
     expect(await top()).toBeGreaterThanOrEqual(0);
   });
+});
+
+test("the bar turns light over a dark card in a light section", async ({ page }) => {
+  await page.goto("/");
+  const bar = page.locator("header").first();
+  const under = (selector: string) => page.locator(selector).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 10, behavior: "instant" }));
+  await under("#services");
+  await expect(bar).toHaveCSS("color", "rgb(15, 31, 16)");
+  await page.waitForTimeout(900);
+  await under("#launch");
+  await expect(bar).toHaveCSS("color", "rgb(255, 255, 255)");
 });

@@ -108,7 +108,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
   };
 
   return (
-    <section ref={section} data-nav="light" className="relative bg-forest text-white film:h-[320svh]">
+    <section ref={section} id="film" data-nav="light" className="relative bg-forest text-white film:h-[320svh]">
       <Preloader waitFor="[data-testid=poster]" />
       {runs && <div id="capabilities" className="absolute top-[180svh]" />}
       <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-svh film:overflow-clip">

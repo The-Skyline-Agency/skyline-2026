@@ -46,3 +46,22 @@ export const socials: Action[] = [
 ];
 
 export const legal = "2026 The Skyline Agency LLC";
+
+const [services, approach, about, work] = nav;
+
+export const footerColumns: { title: string; links: Action[] }[] = [
+  { title: "Skyline", links: [about, talk] },
+  { title: "Services", links: services.children! },
+  { title: "Approach", links: approach.children! },
+  { title: "Work", links: work.children! },
+  {
+    title: "Contact",
+    links: [
+      { label: contact.email, href: `mailto:${contact.email}` },
+      { label: contact.phone, href: contact.phoneHref },
+    ],
+  },
+  { title: "Follow", links: socials },
+];
+
+export const backToTop: Action = { label: "Back to top", href: "#main" };

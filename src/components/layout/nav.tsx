@@ -9,7 +9,7 @@ import { MobileMenu } from "./mobile-menu";
 
 type Props = { items: NavItem[]; talk: Action };
 
-/** Fixed bar. Its text is light or dark to suit the section under it (`data-nav` on the section). */
+/** Fixed bar. Its text is light or dark to suit what is under it (innermost `data-nav`). */
 export function Nav({ items, talk }: Props) {
   const bar = useRef<HTMLElement>(null);
   const [tone, setTone] = useState<"light" | "dark">("light");
@@ -17,7 +17,7 @@ export function Nav({ items, talk }: Props) {
   useEffect(() => {
     const read = () => {
       const middle = bar.current!.offsetHeight / 2;
-      const under = [...document.querySelectorAll<HTMLElement>("[data-nav]")].find((section) => {
+      const under = [...document.querySelectorAll<HTMLElement>("[data-nav]")].findLast((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= middle && bottom > middle;
       });

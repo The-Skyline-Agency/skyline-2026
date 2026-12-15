@@ -2,7 +2,7 @@
 export function ArrowChip({ className = "size-6 bg-forest text-lime" }: { className?: string }) {
   return (
     <span aria-hidden className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[4px] ${className}`}>
-      {["group-hover:translate-x-full group-hover:-translate-y-full", "-translate-x-full translate-y-full group-hover:translate-0"].map((move) => (
+      {["group-hover:translate-x-[260%] group-hover:-translate-y-[260%]", "-translate-x-[260%] translate-y-[260%] group-hover:translate-0"].map((move) => (
         <svg
           key={move}
           viewBox="0 0 10 10"

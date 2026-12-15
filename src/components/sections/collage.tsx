@@ -1,0 +1,99 @@
+"use client";
+
+import Image from "next/image";
+import { useRef } from "react";
+import { Reveal } from "@/components/ui/reveal";
+import { Tag } from "@/components/ui/tag";
+import type { Picture } from "@/content/types";
+import { gsap, REDUCED, useGSAP } from "@/lib/motion";
+
+type Stat = { figure: string; label: string };
+type Props = {
+  id: string;
+  tag: string;
+  title: string;
+  text: string;
+  stats: Stat[];
+  /** Four, each with its name on a chip. */
+  projects: { name: string; picture: Pick<Picture, "src" | "alt"> }[];
+  /** Two decorative close-ups. */
+  macros: string[];
+};
+
+// Where each tile rests (desktop, percent of the section) and where it flies in from (percent of the window).
+const places = {
+  projects: [
+    { at: "md:left-[2%] md:top-[12%] md:w-[17%] aspect-square", from: [-30, 20] },
+    { at: "md:left-[78%] md:top-[8%] md:w-[20%] aspect-[16/10] col-span-2", from: [32, -20] },
+    { at: "md:left-[3%] md:top-[70%] md:w-[19%] aspect-[4/3]", from: [-28, 45] },
+    { at: "md:left-[74%] md:top-[68%] md:w-[15%] aspect-[4/5]", from: [30, 50] },
+  ],
+  macros: [
+    { at: "md:left-[8%] md:top-[44%] md:w-[15%] aspect-[8/7]", from: [-45, 10] },
+    { at: "md:left-[85%] md:top-[34%] md:w-[12%] aspect-[3/4]", from: [40, 15] },
+  ],
+  stats: [
+    { at: "md:left-[21%] md:top-[21%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-18, -45], tone: "bg-forest text-white" },
+    { at: "md:left-[70%] md:top-[32%] md:w-[12%] aspect-square", from: [20, 55], tone: "bg-lime text-forest" },
+    { at: "md:left-[25%] md:top-[70%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-10, 60], tone: "bg-ink text-white" },
+  ],
+};
+
+/** Nine tiles that fly in around the text, rest, then drift apart as the section leaves. */
+export function Collage({ id, tag, title, text, stats, projects, macros }: Props) {
+  const section = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add({ still: REDUCED, wide: "(min-width: 1000px)", narrow: "(max-width: 999.98px)" }, ({ conditions }) => {
+        if (conditions!.still) return;
+        const reach = conditions!.wide ? 1 : 0.2; // phones only get a short hop
+        const line = gsap.timeline({ scrollTrigger: { trigger: section.current, start: "top bottom", end: "bottom top", scrub: true } });
+        for (const tile of gsap.utils.toArray<HTMLElement>("[data-tile]")) {
+          const x = Number(tile.dataset.x) * reach;
+          const y = Number(tile.dataset.y) * reach;
+          line.fromTo(tile, { x: `${x}vw`, y: `${y}vh` }, { x: 0, y: 0, duration: 0.42, ease: "power2.out" }, 0);
+          line.to(tile, { x: `${x * 0.25}vw`, y: `${y * 0.25}vh`, duration: 0.4, ease: "power1.in" }, 0.6);
+        }
+      });
+    },
+    { scope: section },
+  );
+
+  const tile = ([x, y]: number[], at: string) => ({ "data-tile": "", "data-x": x, "data-y": y, className: `relative md:absolute ${at}` });
+
+  return (
+    <section ref={section} id={id} data-nav="dark" className="relative overflow-clip bg-paper px-page py-24 md:h-[max(1053px,73vw)] md:py-0">
+      <div data-copy className="relative mx-auto flex flex-col items-center text-center md:absolute md:top-1/2 md:left-1/2 md:w-[35%] md:-translate-1/2">
+        <Reveal className="flex flex-col items-center">
+          <Tag>{tag}</Tag>
+          <h2 className="text-card mt-6">{title}</h2>
+          <p className="text-lead mt-5 max-w-[34ch] leading-[1.1]">{text}</p>
+        </Reveal>
+      </div>
+      <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-2 md:mt-0 md:contents">
+        {projects.map(({ name, picture }, i) => (
+          <figure key={name} {...tile(places.projects[i].from, places.projects[i].at)}>
+            <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1000px) 20vw, 100vw" className="rounded-[12px] object-cover" />
+            <figcaption className="text-label absolute -bottom-2 left-3 rounded-[4px] bg-white px-2 py-1.5 text-[0.75rem]">{name}</figcaption>
+          </figure>
+        ))}
+        {macros.map((src, i) => (
+          <div key={src} {...tile(places.macros[i].from, places.macros[i].at)}>
+            <Image src={src} alt="" fill sizes="(min-width: 1000px) 15vw, 50vw" className="rounded-[12px] object-cover" />
+          </div>
+        ))}
+        {stats.map(({ figure, label }, i) => {
+          const { at, from, tone } = places.stats[i];
+          return (
+            <div key={label} {...tile(from, `${at} flex flex-col justify-between rounded-[12px] p-4 ${tone}`)}>
+              <p className="text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[0.85] font-medium tracking-[-0.05em]">{figure}</p>
+              <p className="text-label text-[0.75rem]">{label}</p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

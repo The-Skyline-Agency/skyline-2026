@@ -42,3 +42,24 @@ test("reduced motion shows everything at rest", async ({ page }) => {
   expect(await page.locator("[data-reveal]").count()).toBeGreaterThan(0);
   expect(await page.locator("video").evaluateAll((all) => all.filter((v) => !(v as HTMLVideoElement).paused).length)).toBe(0);
 });
+
+test("sections come in order and every link inside the page has a target", async ({ page }) => {
+  await page.goto("/");
+  const ids = await page.locator("main > section, footer").evaluateAll((all) => all.map((el) => el.id));
+  expect(ids).toEqual(["film", "services", "approach", "solves", "about", "work", "more-work", "contact"]);
+  const missing = await page
+    .locator("a[href^='#']")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("href")!).filter((href) => !document.getElementById(href.slice(1))));
+  expect(missing).toEqual([]);
+});
+
+test("the footer has the contact details and a way back up", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("link", { name: "accounts@theskylineagency.com" })).toHaveAttribute("href", "mailto:accounts@theskylineagency.com");
+  await expect(footer.getByRole("link", { name: "+1 972 861 0416" })).toHaveAttribute("href", "tel:+19728610416");
+  await expect(footer.getByText("1529 Dragon St")).toBeVisible();
+  await footer.getByRole("link", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY), { timeout: 8000 }).toBe(0);
+  await expect(page.locator("#main")).toBeFocused();
+});
