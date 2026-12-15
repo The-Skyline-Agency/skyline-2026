@@ -1,0 +1,109 @@
+"use client";
+
+import { useEffect, useImperativeHandle, useRef } from "react";
+import { coverRect, FRAMES, framePath, loadOrder, nearestLoaded, type FrameSet } from "@/lib/film";
+import { gsap } from "@/lib/motion";
+
+const DOWNLOADS = 6;
+const FOLLOW = 0.55; // share of the remaining distance covered per tick
+const WINDOW = 8; // frame numbers kept decoded either side of the current one; all of them would take over a gigabyte
+
+export type FrameCanvasHandle = { show(frame: number): void };
+
+type Props = {
+  ref: React.Ref<FrameCanvasHandle>;
+  set: FrameSet;
+  /** Called with each frame number as it is drawn. */
+  onDraw: (frame: number) => void;
+  className?: string;
+};
+
+/** Plays the numbered frames of one set. Shows the closest frame it has while the rest download. */
+export function FrameCanvas({ ref, set, onDraw, className }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const target = useRef(FRAMES.introEnd);
+  const draw = useRef(onDraw);
+
+  useImperativeHandle(ref, () => ({ show: (frame) => void (target.current = frame) }), []);
+  useEffect(() => {
+    draw.current = onDraw;
+  });
+
+  useEffect(() => {
+    const el = canvas.current!;
+    const context = el.getContext("2d")!;
+    const blobs = new Map<number, Blob>();
+    const loaded = new Set<number>();
+    const bitmaps = new Map<number, ImageBitmap | null>(); // null while decoding
+    const stop = new AbortController();
+    let current = target.current;
+    let drawn = -1;
+
+    const queue = loadOrder(FRAMES.introEnd, FRAMES.last, FRAMES.step[set]);
+    const download = async () => {
+      for (let i = queue.shift(); i !== undefined && !stop.signal.aborted; i = queue.shift()) {
+        try {
+          const response = await fetch(framePath(set, i), { signal: stop.signal });
+          if (!response.ok) continue;
+          blobs.set(i, await response.blob());
+          loaded.add(i);
+        } catch {
+          // A missing frame is covered by its neighbours.
+        }
+      }
+    };
+    for (let n = 0; n < DOWNLOADS; n++) download();
+
+    const decode = async (i: number) => {
+      bitmaps.set(i, null);
+      try {
+        const bitmap = await createImageBitmap(blobs.get(i)!);
+        if (stop.signal.aborted || !bitmaps.has(i)) bitmap.close();
+        else bitmaps.set(i, bitmap);
+      } catch {
+        bitmaps.delete(i);
+        loaded.delete(i);
+      }
+    };
+
+    const resize = () => {
+      const ratio = Math.min(devicePixelRatio, 2);
+      el.width = Math.round(el.clientWidth * ratio);
+      el.height = Math.round(el.clientHeight * ratio);
+      drawn = -1;
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(el);
+
+    const tick = () => {
+      const gap = target.current - current;
+      current = Math.abs(gap) < 0.5 ? target.current : current + gap * FOLLOW;
+      const frame = nearestLoaded(Math.round(current), loaded);
+      if (frame === null) return;
+      for (const [i, bitmap] of bitmaps) {
+        if (Math.abs(i - frame) <= WINDOW) continue;
+        bitmap?.close();
+        bitmaps.delete(i);
+      }
+      for (let i = frame - WINDOW; i <= frame + WINDOW; i++) if (loaded.has(i) && !bitmaps.has(i)) decode(i);
+      const bitmap = bitmaps.get(frame);
+      if (!bitmap || frame === drawn) return;
+      const { x, y, w, h } = coverRect(bitmap.width, bitmap.height, el.width, el.height);
+      context.clearRect(0, 0, el.width, el.height);
+      context.drawImage(bitmap, x, y, w, h);
+      drawn = frame;
+      draw.current(frame);
+    };
+    gsap.ticker.add(tick);
+
+    return () => {
+      stop.abort();
+      observer.disconnect();
+      gsap.ticker.remove(tick);
+      for (const bitmap of bitmaps.values()) bitmap?.close();
+      bitmaps.clear();
+    };
+  }, [set]);
+
+  return <canvas ref={canvas} aria-hidden className={className} />;
+}

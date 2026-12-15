@@ -1,0 +1,25 @@
+export type Hotspot = { figure: string; label: string; x: number; y: number; phoneX: number; phoneY: number };
+
+/** Lime dots with a figure and a label. Positions are percentages of the nearest positioned parent. */
+export function Hotspots({ items, className = "" }: { items: Hotspot[]; className?: string }) {
+  return (
+    <ul className={className}>
+      {items.map(({ figure, label, x, y, phoneX, phoneY }) => (
+        <li
+          key={label}
+          data-hotspot
+          style={{ "--x": `${x}%`, "--y": `${y}%`, "--px": `${phoneX}%`, "--py": `${phoneY}%` } as React.CSSProperties}
+          className="absolute top-(--py) left-(--px) flex origin-left items-center gap-2.5 md:top-(--y) md:left-(--x) md:gap-3"
+        >
+          <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-lime/25 ring-1 ring-lime md:size-9">
+            <span className="size-2.5 rounded-full bg-lime" />
+          </span>
+          <span className="rounded-[8px] bg-forest/55 px-2.5 py-2 backdrop-blur-[12px] md:px-3">
+            <span className="block text-[1.375rem] leading-none font-medium tracking-[-0.04em] text-lime md:text-[1.75rem]">{figure}</span>
+            <span className="text-label mt-1 block max-w-[17ch] text-[0.6875rem] md:text-[0.75rem]">{label}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

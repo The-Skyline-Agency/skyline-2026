@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+
+type Props = { items: { title: string; text: string }[]; id: string; className?: string };
+
+/** Glass rows, one open at a time, all closed at first. The open row turns lime. */
+export function Accordion({ items, id, className = "" }: Props) {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <div data-testid={`${id}-list`} className={`space-y-1.5 ${className}`}>
+      {items.map(({ title, text }, i) => {
+        const isOpen = open === i;
+        return (
+          <div key={title} className={`rounded-[8px] backdrop-blur-[12px] transition-colors duration-300 ${isOpen ? "bg-lime text-forest" : "bg-forest/55 text-white hover:bg-forest/75"}`}>
+            <h3>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`${id}-${i}`}
+                onClick={() => setOpen(isOpen ? null : i)}
+                className="text-label flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left md:py-5"
+              >
+                {title}
+                <svg aria-hidden viewBox="0 0 12 12" className={`size-3 shrink-0 fill-none stroke-current stroke-[1.5] transition-transform duration-300 ease-panel ${isOpen ? "rotate-45" : ""}`}>
+                  <path d="M6 0v12M0 6h12" />
+                </svg>
+              </button>
+            </h3>
+            <div
+              id={`${id}-${i}`}
+              className={`grid transition-[grid-template-rows,visibility] duration-300 ease-panel motion-reduce:transition-none ${isOpen ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"}`}
+            >
+              <p className="overflow-hidden px-4 leading-snug">
+                <span className="block pb-4 md:pb-5">{text}</span>
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
