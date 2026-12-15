@@ -10,7 +10,7 @@ export function ChartCard({ title, label, points, className = "" }: Props) {
     <figure className={`glass rounded-[16px] p-5 text-white ${className}`}>
       <figcaption className="text-label">{title}</figcaption>
       <div className="mt-6 flex items-end justify-between">
-        <span className="text-label opacity-80">{label}</span>
+        <span className="text-label">{label}</span>
         <span className="text-[4rem] leading-[0.8] font-medium tracking-[-0.05em]">{total}</span>
       </div>
       <svg viewBox="-6 -8 272 106" role="img" aria-label={points.map((p) => `${p.year}: ${p.total}`).join(", ")} className="mt-6 w-full overflow-visible">

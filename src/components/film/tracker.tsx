@@ -9,7 +9,7 @@ export function Tracker({ chip, readout, className = "" }: { chip: string; reado
           </svg>
         ))}
         <span className="absolute bottom-full left-0 mb-3 rounded-[4px] bg-lime px-1.5 py-1 whitespace-nowrap text-forest">{chip}</span>
-        <span className="absolute top-full left-0 mt-3 whitespace-nowrap">
+        <span className="absolute top-full left-0 mt-3 rounded-[4px] bg-forest/70 px-1.5 py-1 whitespace-nowrap">
           {readout.map((line) => (
             <span key={line} className="block">
               {line}

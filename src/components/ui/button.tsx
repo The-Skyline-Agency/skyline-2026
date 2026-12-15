@@ -3,8 +3,8 @@ import { ArrowChip } from "./arrow-chip";
 
 const variants = {
   lime: "bg-lime text-forest",
-  glass: "glass text-white",
-  dark: "bg-forest text-white",
+  /** On dark grounds. */
+  outline: "border border-white/25 text-white",
 };
 
 type Props = { action: Action; variant?: keyof typeof variants; className?: string };

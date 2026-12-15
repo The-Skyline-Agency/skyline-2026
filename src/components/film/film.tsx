@@ -78,7 +78,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       on([0.6, 0.78], find("[data-testid=poster]"), { opacity: 1 }, { opacity: 0 });
 
       on(BEATS.worldOneIn, find("[data-one]"), { opacity: 0, y: 40 }, { opacity: 1, y: 0 });
-      line.fromTo(find("[data-word]"), { opacity: 0.35 }, { opacity: 1, duration: 0.05, stagger: 0.011 }, 0.84);
+      line.fromTo(find("[data-word]"), { opacity: 0.35 }, { opacity: 1, duration: 0.05, stagger: 0.007 }, 0.84);
       line.fromTo(find("[data-hotspot]"), { scale: 0 }, { scale: 1, duration: 0.1, stagger: 0.04, ease: "back.out(1.6)" }, 0.8);
       on(BEATS.worldOneOut, find("[data-one]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40 });
       on(BEATS.cross, find("[data-land-one]"), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.18 });
@@ -118,9 +118,9 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
         <div data-beat="hero" className={beat}>
           <div className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
             <picture className="block size-full">
-              <source media="(min-width: 1000px)" srcSet="/film/desktop/poster.webp" />
-              { }
-              <img data-testid="poster" src="/film/phone/poster.webp" alt="" fetchPriority="high" className="size-full object-cover group-data-ready/stage:invisible" />
+              {/* Short windows do not run the film. The wide still leaves the headline clear there. */}
+              <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
+              <img data-testid="poster" src="/film/phone/poster.webp" alt="" fetchPriority="high" className="size-full object-cover group-data-ready/stage:invisible [@media(max-height:599px)]:translate-x-[16%]" />
             </picture>
             {runs && (
               <FrameCanvas
@@ -135,11 +135,12 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
             )}
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
-          <div data-hero className={`${layer} flex-col justify-between`} onFocus={bringOn(0)}>
+          <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={bringOn(0)}>
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-forest from-30% to-transparent md:hidden" />
             <Tracker chip={hero.chip} readout={hero.readout} className="absolute top-[38%] left-[50%] hidden film:block" />
             <div className="relative">
               <h1 className="text-display max-w-[10ch]">{hero.title}</h1>
-              <Button action={hero.action} className="mt-7 film:pointer-events-auto" />
+              <Button action={hero.action} variant="outline" className="mt-7 film:pointer-events-auto" />
             </div>
             <div className="relative flex items-end justify-between gap-10">
               <p className="text-lead max-w-[25ch] md:max-w-[30ch]">{hero.lead}</p>
@@ -162,7 +163,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
         <div data-beat="world-one" className={beat}>
           <div data-land-one className={`absolute inset-0 film:z-[1] ${landscape}`}>
             <LoopVideo src="/media/world-one.mp4" poster="/media/world-one.webp" active={near === 1 || near === 2} className="size-full" />
-            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(15_31_16/0.6),rgb(15_31_16/0.3)_45%,rgb(15_31_16/0.35))] md:bg-[linear-gradient(to_right,rgb(15_31_16/0.82),rgb(15_31_16/0.55)_38%,transparent_70%),linear-gradient(to_bottom,rgb(15_31_16/0.6),transparent_22%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(15_31_16/0.82),rgb(15_31_16/0.72)_34%,rgb(15_31_16/0.3)_55%,rgb(15_31_16/0.35))] md:bg-[linear-gradient(to_right,rgb(15_31_16/0.82),rgb(15_31_16/0.55)_38%,transparent_70%),linear-gradient(to_bottom,rgb(15_31_16/0.6),transparent_22%)]" />
           </div>
           <div data-one className={`${layer} ${waiting} flex-col md:justify-between`}>
             <p className="text-label hidden md:block">
@@ -197,12 +198,12 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
           </div>
           <div data-armature className="absolute left-0 right-[-4%] bottom-[-3%] flex h-[78%] justify-end film:z-20 md:right-0 md:h-[88%] md:justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
-            <img src="/media/armature.webp" alt="" loading="lazy" className="h-full w-auto" />
+            <img src="/media/armature.webp" alt="" loading={near ? "eager" : "lazy"} className="h-full w-auto" />
           </div>
           <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:flex-row md:items-end`} onFocus={bringOn(1.85)}>
             <div className="md:flex md:h-full md:max-w-[30rem] md:flex-col md:justify-between">
               <h2 className="text-vision max-w-[12ch]">{worldTwo.title}</h2>
-              <ChartCard {...chart} className="mt-5 w-[200px] md:w-[300px]" />
+              <ChartCard {...chart} className="mt-5 w-[200px] bg-forest/65! md:w-[300px]" />
             </div>
             <Accordion id="capabilities" items={worldTwo.services} className="w-full md:max-w-[26rem]" />
           </div>

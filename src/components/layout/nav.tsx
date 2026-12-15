@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowChip } from "@/components/ui/arrow-chip";
+import { MotionToggle } from "@/components/ui/motion-toggle";
 import { Wordmark } from "@/components/ui/wordmark";
 import type { Action, NavItem } from "@/content/types";
 import { MobileMenu } from "./mobile-menu";
@@ -37,7 +38,7 @@ export function Nav({ items, talk }: Props) {
       ref={bar}
       className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-colors duration-300 ${tone === "light" ? "text-white" : "text-forest"}`}
     >
-      <a href="#main" className="text-label sr-only rounded-[4px] bg-lime px-3 py-2 text-forest focus:not-sr-only focus:absolute focus:top-4">
+      <a href="#main" className="text-label sr-only rounded-[4px] bg-lime px-3 py-2 text-forest focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
         Skip to content
       </a>
       <a href="#main" aria-label="Skyline, back to top" className="py-3">
@@ -48,6 +49,7 @@ export function Nav({ items, talk }: Props) {
           {items.map((item) => (item.children ? <Dropdown key={item.label} item={item} tone={tone} /> : <TopLink key={item.label} item={item} />))}
         </ul>
       </nav>
+      <MotionToggle className="mr-1 ml-auto md:mr-3" />
       <a href={talk.href} className="group text-label hidden items-center gap-3 py-3 md:flex">
         {talk.label}
         <ArrowChip className="size-6 bg-lime text-forest" />

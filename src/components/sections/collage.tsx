@@ -69,7 +69,7 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
         <Reveal className="flex flex-col items-center">
           <Tag>{tag}</Tag>
           <h2 className="text-card mt-6">{title}</h2>
-          <p className="text-lead mt-5 max-w-[34ch] leading-[1.1]">{text}</p>
+          <p className="text-lead mt-5 max-w-[34ch] leading-[1.1] text-balance">{text}</p>
         </Reveal>
       </div>
       <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-2 md:mt-0 md:contents">

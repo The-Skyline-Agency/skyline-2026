@@ -63,3 +63,35 @@ test("the footer has the contact details and a way back up", async ({ page }) =>
   await expect.poll(() => page.evaluate(() => scrollY), { timeout: 8000 }).toBe(0);
   await expect(page.locator("#main")).toBeFocused();
 });
+
+test("one button stops every loop and starts it again", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo({ top: innerHeight, behavior: "instant" }));
+  const playing = () => page.locator("video").evaluateAll((all) => all.filter((v) => !(v as HTMLVideoElement).paused).length);
+  await expect.poll(playing).toBeGreaterThan(0);
+  const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity).length);
+  const toggle = page.getByRole("button", { name: "Pause motion" });
+  await toggle.click();
+  await expect.poll(playing).toBe(0);
+  expect(await running()).toBe(0);
+  await page.getByRole("button", { name: "Play motion" }).click();
+  await expect.poll(playing).toBeGreaterThan(0);
+});
+
+test("every link and button is at least 24px each way", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Skip to content" }).focus();
+  const small = await page.locator("a, button").evaluateAll((all) =>
+    all
+      .filter((el) => el.checkVisibility() && !el.closest("[data-reveal]"))
+      .map((el) => ({ name: el.textContent, width: (el as HTMLElement).offsetWidth, height: (el as HTMLElement).offsetHeight }))
+      .filter(({ width, height }) => width < 24 || height < 24),
+  );
+  expect(small).toEqual([]);
+});
+
+test("a short window gets the wide still, so the headline stays off the flowers", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  await expect.poll(() => page.getByTestId("poster").evaluate((img: HTMLImageElement) => img.currentSrc)).toContain("/film/desktop/");
+});

@@ -22,9 +22,9 @@ export function Footer({ id, cta, address, columns, legal, top }: Props) {
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(15_31_16/0.9),rgb(15_31_16/0.35)_35%,rgb(15_31_16/0.8)_65%,rgb(15_31_16/0.94))]" />
       </div>
       <div className="relative px-page pt-28 pb-6 md:pt-36">
-        <Reveal className="flex flex-col items-start">
-          <h2 className="text-display max-w-[14ch] text-lime">{cta.title}</h2>
-          <p className="text-lead mt-6 max-w-[30ch]">{cta.text}</p>
+        <Reveal className="flex flex-col items-center text-center">
+          <h2 className="text-display max-w-[17ch] text-balance text-lime">{cta.title}</h2>
+          <p className="text-lead mt-6 max-w-[30ch] text-balance">{cta.text}</p>
           <Button action={cta.action} className="mt-8" />
         </Reveal>
         <Wordmark className="mt-32 w-full text-lime md:mt-64" />
@@ -45,7 +45,7 @@ export function Footer({ id, cta, address, columns, legal, top }: Props) {
                     <a
                       href={href}
                       {...(href.startsWith("http") && { target: "_blank", rel: "noopener" })}
-                      className="inline-block py-1 underline-offset-4 [overflow-wrap:anywhere] hover:underline"
+                      className="inline-block min-w-6 py-1 underline-offset-4 [overflow-wrap:anywhere] hover:underline"
                     >
                       {label}
                     </a>

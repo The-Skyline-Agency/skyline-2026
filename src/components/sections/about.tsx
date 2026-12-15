@@ -8,16 +8,16 @@ export function About({ id, title, points }: { id: string; title: string; points
         <div className="w-px grow origin-top bg-forest motion-safe:[animation:grow-down_linear_both] motion-safe:[animation-timeline:view()] motion-safe:[animation-range:entry_60%_cover_55%]" />
         <div className="size-2.5 shrink-0 rounded-full bg-forest" />
       </div>
-      <Reveal as="h2" className="text-section mx-auto mt-8 max-w-[22ch] text-center md:max-w-[30ch]">
+      <Reveal as="h2" className="text-section mx-auto mt-8 max-w-[30ch] text-center">
         {title}
       </Reveal>
-      <ol className="mt-12 grid gap-3 md:mt-16 md:grid-cols-2">
+      <ol className="mx-auto mt-12 grid gap-3 md:mt-16 md:w-[82%] md:grid-cols-2">
         {points.map((point, i) => (
-          <Reveal key={point} as="li" kind="panel" delay={(i % 2) * 0.1} className="flex min-h-48 flex-col justify-between gap-10 rounded-[16px] bg-white p-5 md:min-h-60 md:p-7">
-            <span aria-hidden className="text-label grid size-11 place-items-center rounded-full bg-lime">
+          <Reveal key={point} as="li" kind="panel" delay={(i % 2) * 0.1} className="flex items-center gap-5 rounded-[16px] bg-white p-5">
+            <span aria-hidden className="text-label grid size-11 shrink-0 place-items-center rounded-full bg-lime">
               {i + 1}
             </span>
-            <span className="text-lead max-w-[36ch] leading-[1.1]">{point}</span>
+            <span className="text-lead leading-[1.1] text-pretty md:max-w-[36ch]">{point}</span>
           </Reveal>
         ))}
       </ol>

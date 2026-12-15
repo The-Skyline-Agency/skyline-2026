@@ -139,6 +139,11 @@
     scale 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
+/* The visitor stopped the loops (src/lib/pause.ts). */
+html[data-paused] * {
+  animation-play-state: paused !important;
+}
+
 /* Hero film: the stone fades up and grows once the preloader lifts. */
 @keyframes stone-in {
   from {

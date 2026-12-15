@@ -88,8 +88,8 @@ export function Approach({ steps, roster, pill, chart }: Props) {
                   ))}
                 </div>
                 <h2 className={`mt-6 ${look.title}`}>{step.title}</h2>
-                {step.text && <p className="text-lead mt-6 max-w-[34ch]">{step.text}</p>}
-                {step.action && <Button action={step.action} className="mt-8" />}
+                {step.text && <p className="text-lead mt-6 max-w-[34ch] text-balance">{step.text}</p>}
+                {step.action && <Button action={step.action} variant="outline" className="mt-8" />}
                 {step.labels && (
                   <ul className="absolute top-[100px] right-4 bottom-[50%] flex flex-col justify-around md:top-[16%] md:right-[8%] md:bottom-[16%]">
                     {step.labels.map((label) => (
