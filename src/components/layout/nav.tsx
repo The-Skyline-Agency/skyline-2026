@@ -10,7 +10,9 @@ import { MobileMenu } from "./mobile-menu";
 
 type Props = { items: NavItem[]; talk: Action };
 
-/** Fixed bar. Its text is light or dark to suit what is under it (innermost `data-nav`). */
+const falloff = "pointer-events-none fixed inset-x-0 top-0 z-40 h-28 bg-linear-to-b via-55% to-transparent transition-opacity duration-300";
+
+/** Fixed bar. Its text is light or dark to suit what is under it (`data-nav`), with a falloff behind it. */
 export function Nav({ items, talk }: Props) {
   const bar = useRef<HTMLElement>(null);
   const [tone, setTone] = useState<"light" | "dark">("light");
@@ -18,7 +20,7 @@ export function Nav({ items, talk }: Props) {
   useEffect(() => {
     const read = () => {
       const middle = bar.current!.offsetHeight / 2;
-      const under = [...document.querySelectorAll<HTMLElement>("[data-nav]")].findLast((section) => {
+      const under = [...document.querySelectorAll<HTMLElement>("[data-nav]")].find((section) => {
         const { top, bottom } = section.getBoundingClientRect();
         return top <= middle && bottom > middle;
       });
@@ -34,28 +36,33 @@ export function Nav({ items, talk }: Props) {
   }, []);
 
   return (
-    <header
-      ref={bar}
-      className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-colors duration-300 ${tone === "light" ? "text-white" : "text-forest"}`}
-    >
-      <a href="#main" className="text-label sr-only rounded-[4px] bg-lime px-3 py-2 text-forest focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
-        Skip to content
-      </a>
-      <a href="#main" aria-label="Skyline, back to top" className="py-3">
-        <Wordmark className="h-5 w-auto" />
-      </a>
-      <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
-        <ul className="flex">
-          {items.map((item) => (item.children ? <Dropdown key={item.label} item={item} tone={tone} /> : <TopLink key={item.label} item={item} />))}
-        </ul>
-      </nav>
-      <MotionToggle className="mr-1 ml-auto md:mr-3" />
-      <a href={talk.href} className="group text-label hidden items-center gap-3 py-3 md:flex">
-        {talk.label}
-        <ArrowChip className="size-6 bg-lime text-forest" />
-      </a>
-      <MobileMenu items={items} talk={talk} />
-    </header>
+    <>
+      {/* Keeps the bar readable when a picture or headline passes under it, and cannot be seen over plain grounds: it only ever darkens, or only ever lightens. */}
+      <div aria-hidden className={`${falloff} from-forest/75 via-forest/70 mix-blend-darken ${tone === "light" ? "" : "opacity-0"}`} />
+      <div aria-hidden className={`${falloff} from-paper/80 via-paper/75 mix-blend-lighten ${tone === "dark" ? "" : "opacity-0"}`} />
+      <header
+        ref={bar}
+        className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-colors duration-300 ${tone === "light" ? "text-white" : "text-forest"}`}
+      >
+        <a href="#main" className="text-label sr-only rounded-[4px] bg-lime px-3 py-2 text-forest focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
+          Skip to content
+        </a>
+        <a href="#main" aria-label="Skyline, back to top" className="py-3">
+          <Wordmark className="h-5 w-auto" />
+        </a>
+        <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
+          <ul className="flex">
+            {items.map((item) => (item.children ? <Dropdown key={item.label} item={item} tone={tone} /> : <TopLink key={item.label} item={item} />))}
+          </ul>
+        </nav>
+        <MotionToggle className="mr-1 ml-auto md:mr-3" />
+        <a href={talk.href} className="group text-label hidden items-center gap-3 py-3 md:flex">
+          {talk.label}
+          <ArrowChip className="size-6 bg-lime text-forest" />
+        </a>
+        <MobileMenu items={items} talk={talk} />
+      </header>
+    </>
   );
 }
 

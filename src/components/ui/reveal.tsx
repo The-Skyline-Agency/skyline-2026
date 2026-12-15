@@ -5,8 +5,12 @@ import { prefersReduced } from "@/lib/motion";
 
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// A panel starts 200px low, so it has to be noticed that much earlier.
-const margin = { text: "0px 0px -8% 0px", panel: "0px 0px 120px 0px", pop: "0px 0px -8% 0px" };
+/** How far below the window an element is noticed. A panel waits shrunk to a point, 200px below its middle, so that is added. */
+const margin = {
+  text: () => "0px 0px -8% 0px",
+  panel: (el: HTMLElement) => `0px 0px ${Math.round(el.offsetHeight / 2 + 200 - 80)}px 0px`,
+  pop: () => "0px 0px -8% 0px",
+};
 
 type Props = {
   as?: React.ElementType;
@@ -35,7 +39,7 @@ export function Reveal({ as: Element = "div", kind = "text", delay = 0, children
         el.dataset.shown = "true";
         observer.disconnect();
       },
-      { rootMargin: margin[kind] },
+      { rootMargin: margin[kind](el) },
     );
     observer.observe(el);
     return () => observer.disconnect();

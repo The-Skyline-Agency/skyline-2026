@@ -2,7 +2,7 @@
  * Frames 79 to 209 follow the scroll. The hole opens from 180 (scripts/film/build-frames.mjs).
  * Phones get every second frame, which is still one per 10px or so of scroll.
  */
-export const FRAMES = { introEnd: 79, last: 209, step: { desktop: 1, phone: 2 } };
+export const FRAMES = { introEnd: 79, hole: 180, last: 209, step: { desktop: 1, phone: 2 } };
 
 /** Height of the film section in viewports. Its stage is sticky. */
 export const FILM_HEIGHT = 3.2;
@@ -31,9 +31,9 @@ export function frameAt(viewports: number): number {
   return Math.round(FRAMES.introEnd + progress * (FRAMES.last - FRAMES.introEnd));
 }
 
-/** Every 16th frame first, then every 8th and so on, so scrubbing works early and gets finer. */
+/** Both ends first, then every 16th frame, then every 8th and so on, so scrubbing works early and gets finer. */
 export function loadOrder(from: number, to: number, finest = 1): number[] {
-  const order = new Set<number>();
+  const order = new Set([from, to]);
   for (const step of [16, 8, 4, 2, 1]) if (step >= finest) for (let i = from; i <= to; i += step) order.add(i);
   return [...order];
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { Started } from "@/components/layout/started";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -16,14 +17,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0f1f10" };
 
+// Marks JavaScript as available before first paint, so only then may content start hidden.
+// If the app has not started after 6s its files were lost: the page falls back to plain blocks.
+const markScript = `(d=>{d.classList.add("js");setTimeout(()=>"started"in d.dataset||d.classList.remove("js"),6000)})(document.documentElement)`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Marks JavaScript as available before first paint, so only then may content start hidden. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: markScript }} />
       </head>
       <body>
+        <Started />
         <SmoothScroll />
         {children}
       </body>

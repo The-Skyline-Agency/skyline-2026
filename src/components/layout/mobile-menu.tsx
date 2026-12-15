@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 import type { Action, NavItem } from "@/content/types";
+import { useMedia } from "@/lib/use-media";
 
 const lock = (on: boolean) => {
   document.documentElement.style.overflow = on ? "hidden" : "";
@@ -12,6 +13,14 @@ const lock = (on: boolean) => {
 /** Full-screen menu under 1000px. The native dialog keeps focus inside and gives it back on close. */
 export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const wide = useMedia("(min-width: 1000px)");
+
+  // Rotating a tablet hides this menu. Left open, it would keep the page locked with no way to close it.
+  useEffect(() => {
+    if (!wide) return;
+    dialog.current!.close();
+    lock(false);
+  }, [wide]);
 
   const open = () => {
     dialog.current!.showModal();

@@ -29,6 +29,7 @@ export function Accordion({ items, id, className = "" }: Props) {
             </h3>
             <div
               id={`${id}-${i}`}
+              data-panel
               className={`grid transition-[grid-template-rows,visibility] duration-300 ease-panel motion-reduce:transition-none ${isOpen ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"}`}
             >
               <p className="overflow-hidden px-4 leading-snug">

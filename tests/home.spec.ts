@@ -83,7 +83,7 @@ test("every link and button is at least 24px each way", async ({ page }) => {
   await page.getByRole("link", { name: "Skip to content" }).focus();
   const small = await page.locator("a, button").evaluateAll((all) =>
     all
-      .filter((el) => el.checkVisibility() && !el.closest("[data-reveal]"))
+      .filter((el) => el.checkVisibility())
       .map((el) => ({ name: el.textContent, width: (el as HTMLElement).offsetWidth, height: (el as HTMLElement).offsetHeight }))
       .filter(({ width, height }) => width < 24 || height < 24),
   );

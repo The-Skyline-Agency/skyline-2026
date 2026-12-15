@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/ui/chart-card";
 import { Tag } from "@/components/ui/tag";
@@ -8,6 +8,7 @@ import type { Action } from "@/content/types";
 import type { Point } from "@/lib/chart";
 import { FILM_QUERY } from "@/lib/film";
 import { gsap, useGSAP } from "@/lib/motion";
+import { bringOn, useStageAnchor } from "@/lib/scroll";
 import { useMedia } from "@/lib/use-media";
 
 type Step = { id: string; tags: string[]; title: string; text?: string; action?: Action; labels?: string[] };
@@ -54,11 +55,7 @@ export function Approach({ steps, roster, pill, chart }: Props) {
     { scope: section, dependencies: [runs], revertOnUpdate: true },
   );
 
-  // These anchors only reach their place once the stage is set up.
-  useEffect(() => {
-    const target = location.hash && section.current!.querySelector(location.hash);
-    if (runs && target) target.scrollIntoView();
-  }, [runs]);
+  useStageAnchor(runs, steps.slice(1).map(({ id }) => id));
 
   return (
     <section ref={section} id={steps[0].id} data-nav="light" className="relative bg-black text-white film:h-[400svh]">
@@ -79,8 +76,8 @@ export function Approach({ steps, roster, pill, chart }: Props) {
               </div>
               <div
                 data-step
-                inert={runs && !shown}
-                className={`relative z-10 flex min-h-svh flex-col px-page pt-[100px] pb-10 film:absolute film:inset-0 film:transition-[opacity,translate] film:duration-500 film:ease-text ${look.text} ${shown ? "" : "film:translate-y-6 film:opacity-0"}`}
+                onFocus={(event) => runs && bringOn(section.current!, i, event)}
+                className={`relative z-10 flex min-h-svh flex-col px-page pt-[100px] pb-10 film:absolute film:inset-0 film:transition-[opacity,translate] film:duration-500 film:ease-text ${look.text} ${shown ? "" : "film:pointer-events-none film:translate-y-6 film:opacity-0"}`}
               >
                 <div className="flex gap-1.5">
                   {step.tags.map((tag) => (
@@ -101,8 +98,8 @@ export function Approach({ steps, roster, pill, chart }: Props) {
                   </ul>
                 )}
                 {i === 2 && (
-                  <div className="absolute top-[100px] right-4 w-[160px] space-y-1.5 md:top-auto md:right-auto md:bottom-10 md:left-7 md:w-[250px]">
-                    <ChartCard {...chart} />
+                  <div data-testid="cards" className="absolute top-[100px] right-4 w-[160px] space-y-1.5 md:top-auto md:right-auto md:bottom-10 md:left-7 md:w-[250px]">
+                    <ChartCard {...chart} className="film:short:hidden" />
                     <p className="glass flex items-end justify-between gap-3 rounded-[12px] px-4 py-3">
                       <span className="text-label">{roster.label}</span>
                       <span className="text-lead">{roster.figure}</span>

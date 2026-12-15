@@ -33,6 +33,9 @@
   }
 }
 
+/* Phones too short for everything the film shows on a tall one, such as an iPhone with Safari's bars out. */
+@custom-variant short (@media (max-width: 999px) and (max-height: 800px));
+
 @layer base {
   html {
     background: var(--color-forest);
@@ -139,8 +142,17 @@
     scale 0.8s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-/* The visitor stopped the loops (src/lib/pause.ts). */
-html[data-paused] * {
+/* Without scripts nothing can be played or opened: show the stills and every answer. */
+html:not(.js) video {
+  display: none;
+}
+html:not(.js) [data-panel] {
+  visibility: visible;
+  grid-template-rows: 1fr;
+}
+
+/* The visitor stopped the loops (src/lib/pause.ts). `data-once` marks entrances, which must finish. */
+html[data-paused] *:not([data-once]) {
   animation-play-state: paused !important;
 }
 

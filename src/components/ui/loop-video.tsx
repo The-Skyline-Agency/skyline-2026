@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { prefersReduced } from "@/lib/motion";
+import { REDUCED } from "@/lib/motion";
 import { usePaused } from "@/lib/pause";
+import { useMedia } from "@/lib/use-media";
 
 type Props = { src: string; poster: string; active?: boolean; className?: string };
 
@@ -10,10 +11,11 @@ type Props = { src: string; poster: string; active?: boolean; className?: string
 export function LoopVideo({ src, poster, active = true, className = "" }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const paused = usePaused();
+  const reduced = useMedia(REDUCED);
 
   useEffect(() => {
     const video = ref.current!;
-    if (!active || paused || prefersReduced()) return;
+    if (!active || paused || reduced) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => {});
       else video.pause();
@@ -23,7 +25,7 @@ export function LoopVideo({ src, poster, active = true, className = "" }: Props)
       observer.disconnect();
       video.pause();
     };
-  }, [active, paused]);
+  }, [active, paused, reduced]);
 
   return (
     <div aria-hidden className={`overflow-hidden ${className}`}>

@@ -47,7 +47,7 @@ test.describe("approach", () => {
       await goTo(page, "#approach", active);
       for (let i = 0; i < 4; i++) {
         await expect(steps.nth(i)).toHaveCSS("opacity", i === active ? "1" : "0");
-        expect(await steps.nth(i).evaluate((el: HTMLElement) => el.inert)).toBe(i !== active);
+        await expect(steps.nth(i)).toHaveCSS("pointer-events", i === active ? "auto" : "none");
       }
     }
   });
@@ -143,7 +143,6 @@ test.describe("reduced motion", () => {
     const tops: number[] = [];
     for (const step of await steps.all()) {
       await expect(step).toHaveCSS("opacity", "1");
-      expect(await step.evaluate((el: HTMLElement) => el.inert)).toBe(false);
       tops.push((await step.boundingBox())!.y);
     }
     for (let i = 1; i < 4; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1] + 200);

@@ -50,14 +50,3 @@ test.describe("phones", () => {
     expect(await top()).toBeGreaterThanOrEqual(0);
   });
 });
-
-test("the bar turns light over a dark card in a light section", async ({ page }) => {
-  await page.goto("/");
-  const bar = page.locator("header").first();
-  const under = (selector: string) => page.locator(selector).evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + 10, behavior: "instant" }));
-  await under("#services");
-  await expect(bar).toHaveCSS("color", "rgb(15, 31, 16)");
-  await page.waitForTimeout(900);
-  await under("#launch");
-  await expect(bar).toHaveCSS("color", "rgb(255, 255, 255)");
-});

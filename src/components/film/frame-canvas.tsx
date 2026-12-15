@@ -5,6 +5,7 @@ import { coverRect, FRAMES, framePath, loadOrder, nearestLoaded, type FrameSet }
 import { gsap } from "@/lib/motion";
 
 const DOWNLOADS = 6;
+const TRIES = 5; // per frame
 const FOLLOW = 0.55; // share of the remaining distance covered per tick
 const WINDOW = 8; // frame numbers kept decoded either side of the current one; all of them would take over a gigabyte
 
@@ -39,16 +40,21 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
     let current = target.current;
     let drawn = -1;
 
+    const tries = new Map<number, number>();
     const queue = loadOrder(FRAMES.introEnd, FRAMES.last, FRAMES.step[set]);
     const download = async () => {
       for (let i = queue.shift(); i !== undefined && !stop.signal.aborted; i = queue.shift()) {
         try {
           const response = await fetch(framePath(set, i), { signal: stop.signal });
-          if (!response.ok) continue;
+          if (!response.ok) throw new Error(String(response.status));
           blobs.set(i, await response.blob());
           loaded.add(i);
         } catch {
-          // A missing frame is covered by its neighbours.
+          // Its neighbours cover for it. Tried again last, in case the connection dropped.
+          const tried = (tries.get(i) ?? 0) + 1;
+          tries.set(i, tried);
+          await new Promise((resolve) => setTimeout(resolve, 500));
+          if (tried < TRIES) queue.push(i);
         }
       }
     };
@@ -80,6 +86,8 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
       current = Math.abs(gap) < 0.5 ? target.current : current + gap * FOLLOW;
       const frame = nearestLoaded(Math.round(current), loaded);
       if (frame === null) return;
+      // Past the opening, a closed stone would cover the landscapes. Better no stone than that.
+      el.style.opacity = target.current > FRAMES.hole + 15 && nearestLoaded(target.current, loaded)! < FRAMES.hole ? "0" : "";
       for (const [i, bitmap] of bitmaps) {
         if (Math.abs(i - frame) <= WINDOW) continue;
         bitmap?.close();
@@ -105,5 +113,5 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
     };
   }, [set]);
 
-  return <canvas ref={canvas} aria-hidden className={className} />;
+  return <canvas ref={canvas} aria-hidden className={`transition-opacity duration-300 ${className}`} />;
 }

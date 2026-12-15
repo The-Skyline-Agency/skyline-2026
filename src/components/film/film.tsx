@@ -9,6 +9,7 @@ import type { Action } from "@/content/types";
 import type { Point } from "@/lib/chart";
 import { BEATS, FILM_HEIGHT, FILM_QUERY, frameAt } from "@/lib/film";
 import { gsap, useGSAP } from "@/lib/motion";
+import { bringOn, useStageAnchor } from "@/lib/scroll";
 import { useMedia } from "@/lib/use-media";
 import { Accordion } from "./accordion";
 import { FrameCanvas, type FrameCanvasHandle } from "./frame-canvas";
@@ -85,7 +86,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       on([1.05, 1.3], find("[data-mist]"), { opacity: 0 }, { opacity: 0.8 });
       on([1.35, 1.7], find("[data-mist]"), { opacity: 0.8 }, { opacity: 0.25 });
 
-      on(BEATS.worldTwoIn, find("[data-armature]"), { yPercent: 105 }, { yPercent: 0, ease: "power2.out", immediateRender: true });
+      on(BEATS.worldTwoIn, find("[data-armature]"), { yPercent: 105, y: 0 }, { yPercent: 0, y: 0, ease: "power2.out", immediateRender: true });
       on(BEATS.worldTwoIn, find("[data-two]"), { opacity: 0, y: 60 }, { opacity: 1, y: 0 });
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 1.5);
       line.set({}, {}, SCROLL);
@@ -93,30 +94,23 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
     { scope: section, dependencies: [runs], revertOnUpdate: true },
   );
 
-  // The capabilities anchor only reaches its place once the film is set up.
+  useStageAnchor(runs, ["capabilities"]);
+
+  // The still stands in again until the next set of frames plays.
   useEffect(() => {
-    if (runs && location.hash === "#capabilities") document.querySelector(location.hash)!.scrollIntoView();
-  }, [runs]);
+    const el = stage.current!;
+    return () => void delete el.dataset.ready;
+  }, [runs, set]);
 
   const landscape = near === 0 ? "film:invisible" : ""; // or it would show through while the stone fades up
-
-  /** Tabbing to something that belongs to another beat brings that beat on. */
-  const bringOn = (viewports: number) => (event: React.FocusEvent) => {
-    if (!runs || !event.target.matches(":focus-visible")) return;
-    const top = section.current!.offsetTop + viewports * innerHeight;
-    if (Math.abs(scrollY - top) > innerHeight * 0.25) scrollTo({ top, behavior: "instant" });
-  };
 
   return (
     <section ref={section} id="film" data-nav="light" className="relative bg-forest text-white film:h-[320svh]">
       <Preloader waitFor="[data-testid=poster]" />
       {runs && <div id="capabilities" className="absolute top-[180svh]" />}
       <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-svh film:overflow-clip">
-        {/* Keeps the nav readable while the stone passes under it. */}
-        <div aria-hidden className="absolute inset-x-0 top-0 z-[25] hidden h-32 bg-linear-to-b from-forest/75 to-transparent film:block" />
-
         <div data-beat="hero" className={beat}>
-          <div className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
+          <div data-once className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
             <picture className="block size-full">
               {/* Short windows do not run the film. The wide still leaves the headline clear there. */}
               <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
@@ -135,7 +129,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
             )}
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
-          <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={bringOn(0)}>
+          <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-forest from-30% to-transparent md:hidden" />
             <Tracker chip={hero.chip} readout={hero.readout} className="absolute top-[38%] left-[50%] hidden film:block" />
             <div className="relative">
@@ -196,14 +190,14 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
             <img src="/media/mist.webp" alt="" loading="lazy" className="absolute -inset-x-[15%] inset-y-0 h-full w-[130%] max-w-none object-cover [animation:drift_24s_ease-in-out_infinite_alternate]" />
           </div>
-          <div data-armature className="absolute left-0 right-[-4%] bottom-[-3%] flex h-[78%] justify-end film:z-20 md:right-0 md:h-[88%] md:justify-center">
+          <div data-armature className="absolute left-0 right-[-4%] bottom-[-3%] flex h-[78%] justify-end film:z-20 film:[transform:translateY(105%)] md:right-0 md:h-[88%] md:justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
             <img src="/media/armature.webp" alt="" loading={near ? "eager" : "lazy"} className="h-full w-auto" />
           </div>
-          <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:flex-row md:items-end`} onFocus={bringOn(1.85)}>
+          <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:flex-row md:items-end`} onFocus={(event) => runs && bringOn(section.current!, 1.85, event)}>
             <div className="md:flex md:h-full md:max-w-[30rem] md:flex-col md:justify-between">
               <h2 className="text-vision max-w-[12ch]">{worldTwo.title}</h2>
-              <ChartCard {...chart} className="mt-5 w-[200px] bg-forest/65! md:w-[300px]" />
+              <ChartCard {...chart} className="mt-5 w-[200px] bg-forest/65! film:short:hidden md:w-[300px]" />
             </div>
             <Accordion id="capabilities" items={worldTwo.services} className="w-full md:max-w-[26rem]" />
           </div>

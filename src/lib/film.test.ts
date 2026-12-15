@@ -14,7 +14,7 @@ test("frames load coarse to fine, each once", () => {
   const order = loadOrder(79, 209);
   assert.equal(order.length, 131);
   assert.equal(new Set(order).size, 131);
-  assert.deepEqual(order.slice(0, 3), [79, 95, 111]);
+  assert.deepEqual(order.slice(0, 3), [79, 209, 95]);
   assert.deepEqual([Math.min(...order), Math.max(...order)], [79, 209]);
   const phone = loadOrder(79, 209, 2);
   assert.equal(phone.length, 66);
