@@ -122,10 +122,9 @@ test("frames lost to a dropped connection are fetched again", async ({ page }) =
   await expect(page.getByTestId("stage")).toHaveAttribute("data-frame", "209", { timeout: 8000 });
 });
 
-test("pausing motion never leaves the cover or a hidden stone behind", async ({ page }) => {
+test("a quick resize never leaves the cover or a hidden stone behind", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("preloader")).toBeHidden();
-  await page.getByRole("button", { name: "Pause motion" }).click();
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width, height: 500 });
   await page.waitForTimeout(200);

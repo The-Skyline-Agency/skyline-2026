@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowChip } from "@/components/ui/arrow-chip";
-import { MotionToggle } from "@/components/ui/motion-toggle";
 import { Wordmark } from "@/components/ui/wordmark";
 import type { Action, NavItem } from "@/content/types";
 import { MobileMenu } from "./mobile-menu";
@@ -55,7 +54,6 @@ export function Nav({ items, talk }: Props) {
             {items.map((item) => (item.children ? <Dropdown key={item.label} item={item} tone={tone} /> : <TopLink key={item.label} item={item} />))}
           </ul>
         </nav>
-        <MotionToggle className="mr-1 ml-auto md:mr-3" />
         <a href={talk.href} className="group text-label hidden items-center gap-3 py-3 md:flex">
           {talk.label}
           <ArrowChip className="size-6 bg-lime text-forest" />

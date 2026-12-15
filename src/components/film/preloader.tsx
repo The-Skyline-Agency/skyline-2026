@@ -29,7 +29,6 @@ export function Preloader({ waitFor }: { waitFor: string }) {
     <div
       aria-hidden
       data-testid="preloader"
-      data-once
       style={{ animationDelay: ready ? "0.1s" : "1.5s" }}
       className="pointer-events-none fixed inset-0 z-[60] hidden place-items-center bg-ink text-lime [animation:lift_0.45s_var(--ease-text)_forwards] film:grid"
     >

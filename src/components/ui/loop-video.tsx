@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { REDUCED } from "@/lib/motion";
-import { usePaused } from "@/lib/pause";
 import { useMedia } from "@/lib/use-media";
 
 type Props = { src: string; poster: string; active?: boolean; className?: string };
@@ -10,12 +9,11 @@ type Props = { src: string; poster: string; active?: boolean; className?: string
 /** Decorative loop over a still. Loads and plays only while `active` and on screen. The still is all there is under reduced motion, or if the video fails or may not play. */
 export function LoopVideo({ src, poster, active = true, className = "" }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
-  const paused = usePaused();
   const reduced = useMedia(REDUCED);
 
   useEffect(() => {
     const video = ref.current!;
-    if (!active || paused || reduced) return;
+    if (!active || reduced) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => {});
       else video.pause();
@@ -25,7 +23,7 @@ export function LoopVideo({ src, poster, active = true, className = "" }: Props)
       observer.disconnect();
       video.pause();
     };
-  }, [active, paused, reduced]);
+  }, [active, reduced]);
 
   return (
     <div aria-hidden className={`overflow-hidden ${className}`}>

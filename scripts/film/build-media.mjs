@@ -45,12 +45,16 @@ async function cutOut(image, ground, tolerance, glass = 1) {
   return sharp(await sharp(data, { raw: info }).joinChannel(soft, { raw: { width: w, height: h, channels: 1 } }).png().toBuffer());
 }
 
-/** Fades the last second into the first one, so the loop has no visible seam. */
-function loop(name) {
+/**
+ * Fades the last second into the first one, so the loop has no visible seam.
+ * A clip made to end on its first frame (`seamless`) only has its ground lifted to the page's forest.
+ */
+function loop(name, seamless = false) {
   const source = `assets/film/${name}.mp4`;
   if (!existsSync(source)) return console.log(`${name}: no source yet`);
-  const filter =
-    "[0:v]split[a][b];[a]trim=1:8,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS[head];[main][head]xfade=fade:duration=1:offset=6,format=yuv420p[v]";
+  const filter = seamless
+    ? "[0:v]lutrgb=r=val+2:g=val+5:b=val+5,format=yuv420p[v]"
+    : "[0:v]split[a][b];[a]trim=1:8,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS[head];[main][head]xfade=fade:duration=1:offset=6,format=yuv420p[v]";
   const args = ["-v", "error", "-y", "-i", source, "-filter_complex", filter, "-map", "[v]", "-an"];
   execFileSync("ffmpeg", [...args, "-c:v", "libx264", "-preset", "slow", "-b:v", "3200k", "-maxrate", "4500k", "-bufsize", "6400k", "-movflags", "+faststart", `${OUT}/${name}.mp4`]);
   const first = execFileSync("ffmpeg", ["-v", "error", "-i", `${OUT}/${name}.mp4`, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], { maxBuffer: 1e8 });
@@ -88,6 +92,7 @@ const jobs = {
   "world-one": () => loop("world-one"),
   "world-two": () => loop("world-two"),
   footer: () => loop("footer"),
+  "hero-loop": () => loop("hero-loop", true),
 };
 
 for (const [name, run] of Object.entries(jobs)) {
@@ -95,7 +100,7 @@ for (const [name, run] of Object.entries(jobs)) {
   await run();
   console.log(name);
 }
-for (const name of ["world-one", "world-two", "footer"]) {
+for (const name of ["world-one", "world-two", "footer", "hero-loop"]) {
   const file = `${OUT}/${name}.mp4`;
   if (existsSync(file)) console.log(file, `${(statSync(file).size / 1e6).toFixed(1)} MB`);
 }

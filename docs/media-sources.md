@@ -65,3 +65,16 @@ Google Flow, Nano Banana 3, 2720 x 1530, 0 credits. Not used on the page until a
 | `Synthetic_organism_floating_..._e1a3c144` | text only | Tall stack of glass membranes on near-black green |
 | `Misty_valley_..._2b87a65a` | text only | Fern valley at dusk with glowing glass flowers and light running through the moss |
 | `Glass_jellyfish_..._8a899ae7` | text only | Glass jellyfish with a neural core and a fern inside, on black |
+
+## Crystal flower hero, used 2026-12-15
+
+Google Flow. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs`.
+
+| File in `imgs` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `space-flowers/Removing_glass_lilies_from_image_d165cf77.jpg` | `docs/storyboard/crystal.jpg` | Nano Banana 3 edit of `Alien_flower_glowing_with_light_5e5adbb8`: the two lilies removed | 0 |
+| `hero-clips/Crystal_flower_pulsing_light_ripple_b9b122bf.mp4` | `assets/film/hero-loop.mp4` | Veo 3.1 Lite, 8 s 720p, start and end frame both the still: a light ring ripples out, the flower holds still | 10 |
+| `hero-clips/Crystal_flower_rotating_in_space_94301e11.mp4` | `assets/film/spin.mp4` | Veo 3.1 Lite, 8 s 720p, start frame the still: the flower turns and tumbles at one speed | 10 |
+
+Flow total so far: 70 credits.
+

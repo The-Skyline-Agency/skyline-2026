@@ -151,11 +151,6 @@ html:not(.js) [data-panel] {
   grid-template-rows: 1fr;
 }
 
-/* The visitor stopped the loops (src/lib/pause.ts). `data-once` marks entrances, which must finish. */
-html[data-paused] *:not([data-once]) {
-  animation-play-state: paused !important;
-}
-
 /* Hero film: the stone fades up and grows once the preloader lifts. */
 @keyframes stone-in {
   from {
@@ -175,16 +170,14 @@ html[data-paused] *:not([data-once]) {
     scale: 0.92;
   }
 }
-/* The tracking square wanders over the stone, resting at each stop. */
-@keyframes track {
-  0%, 18% { translate: 0 0; }
-  25%, 43% { translate: 14vw 9vh; }
-  50%, 68% { translate: 5vw 24vh; }
-  75%, 93% { translate: -7vw 12vh; }
-  100% { translate: 0 0; }
-}
+/* Loose pieces hover: a slow bob with a little turn and breath, each on its own clock (loose-stones.tsx). */
 @keyframes idle {
-  to {
+  33% {
+    translate: 0 calc(var(--rise) * -0.6);
+    rotate: calc(var(--turn) * -0.4);
+  }
+  66% {
+    translate: 0 var(--rise);
     rotate: var(--turn);
     scale: var(--size);
   }

@@ -38,7 +38,6 @@ The reviewer set these aside as not testable from the code. None has been checke
 - Safari and Firefox were not run. Cost: unknown faults there, check before launch.
 - Smoothness was measured on one Mac only: 16.7 ms median per frame, with single frames up to 70 ms on the first pass. Cost: cheaper phones may stutter.
 - Without JavaScript the dropdowns and the phone menu do not open. Every section is still reached by scrolling. Cost: no shortcuts for those visitors.
-- The pause choice is forgotten on reload. Cost: one more tap.
 - The figures 30+, 10+ years and 3X are marked `confirm before launch` in `src/content`. Cost: a wrong public claim.
 - Likeness to the reference was judged by the author, not the reviewer. Cost: none now, the pictures are changing.
 - The phone push-in is cropped from the wide clip, while the spec asks for its own portrait clip. To be made properly with the new pictures.
@@ -61,3 +60,12 @@ The page copies the motion of its reference on purpose, so these stay.
 | Film and approach follow the scroll | No motion tied to scroll | It is the core of the reference |
 | Sections of free height | One or two screens each | The reference's layout |
 | Panel entrance 700 ms | Under 300 ms | A one-time entrance, not a control |
+
+## Crystal flower hero, 2026-12-15
+
+- The pause button in the nav was removed at the client's request: it read as a play icon that did nothing. Loops now run without a control, which fails WCAG 2.2.2 (pause, stop, hide for motion over five seconds). Reduced motion still stops every loop. Cost: an accessibility finding at audit; put a control back elsewhere if one is needed.
+- The hero is the crystal flower still. At rest a Flow loop plays over it (a light ring rippling out, first frame equals last frame), desktop only; phones keep the still, because their poster is a different crop. Cost: no ripple on phones.
+- The scroll film is one Flow clip of the flower tumbling. The build script adds a steady 230 degree turn and a 2.4 times push-in about the flower's heart, so the turn never slows before the flower breaks apart. Cost: the added turn is flat (in the picture plane), only the clip's own tumble has depth.
+- The squares over the hero are white, several, each on its own random clock; positions are picked after mount so server and client agree. Cost: the layout differs on every visit, by design.
+- The loose rocks keep the earlier mossy circuit stones; they now bob with a turn and a breath, and fly out bigger, further and turning. Cost: rocks may look off beside a glass flower; new pieces can be made from a free still.
+

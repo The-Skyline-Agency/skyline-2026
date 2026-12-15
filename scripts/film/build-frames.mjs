@@ -1,6 +1,6 @@
 // Turns the hero clips into the numbered frames the page scrubs through.
 //   node scripts/film/build-frames.mjs [desktop | phone]
-// Needs ffmpeg, assets/film/clip-b.mp4, assets/film/clip-c.mp4 and docs/storyboard/k1.jpg.
+// Needs ffmpeg, assets/film/spin.mp4 and docs/storyboard/crystal.jpg (the clip's first frame).
 // Writes public/film/{desktop,phone}/079.webp to 209.webp and poster.webp.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
@@ -12,10 +12,12 @@ const GROUND = [0x0f, 0x1f, 0x10];
 const LIME = [0xc6, 0xf1, 0x9d];
 const FIRST = 79;
 const LAST = 209;
-const CLIP_C = 151; // first frame taken from clip C
 const HOLE = 180; // first frame with a hole
 const SRC = { w: 1920, h: 1080 };
-const HOLLOW = { x: 0.515, y: 0.54 }; // the dark hollow in the last frame of clip C
+const STILL = "docs/storyboard/crystal.jpg";
+const HOLLOW = { x: 0.646, y: 0.576 }; // the heart of the flower, which the turn, the push-in and the hole share
+const TURN = 230; // degrees added on top of the clip's own tumble, at one steady speed to the last frame
+const PUSH = 2.4; // how much bigger the flower is on the last frame
 const SETS = {
   desktop: { w: 1920, h: 1080, step: 1, budget: 20e6 },
   phone: { w: 828, h: 1472, step: 2, budget: 8e6 },
@@ -75,7 +77,7 @@ function groundOffset(data, w) {
 
 /**
  * RGBA copy with a ragged hole that grows from the hollow until nothing is left at t = 1.
- * Dark moss and cracks go first; its rim glows lime.
+ * Dim glass and gaps go first, in ragged flakes; its rim glows lime.
  */
 function cutHole(rgb, w, h, t, centre, noise) {
   const half = Math.hypot(w, h) / 2;
@@ -85,7 +87,7 @@ function cutHole(rgb, w, h, t, centre, noise) {
     for (let x = 0; x < w; x++, p++) {
       const light = (0.2126 * rgb[p * 3] + 0.7152 * rgb[p * 3 + 1] + 0.0722 * rgb[p * 3 + 2]) / 255;
       const distance = Math.hypot(x - centre.x * w, y - centre.y * h) / half;
-      score[p] = 0.62 * distance + 0.23 * light + 0.15 * noise[p];
+      score[p] = 0.6 * distance + 0.1 * light + 0.3 * noise[p];
       highest = Math.max(highest, score[p]);
     }
   }
@@ -104,10 +106,39 @@ function cutHole(rgb, w, h, t, centre, noise) {
  * and the rest is filled with ground. It narrows to fit inside the frame before the stone meets the edges.
  */
 function phoneWindow(frame) {
-  const b = clamp01((frame - FIRST) / (CLIP_C - 1 - FIRST));
-  const c = smoothstep(0, 0.28, (frame - CLIP_C) / (LAST - CLIP_C));
+  const c = smoothstep(0.15, 0.55, (frame - FIRST) / (LAST - FIRST));
   const width = lerp(1060, (SRC.h * SETS.phone.w) / SETS.phone.h, c);
-  return { width, height: (width * SETS.phone.h) / SETS.phone.w, x: lerp(lerp(0.587, 0.503, b), HOLLOW.x, c), drop: lerp(150, 0, c) };
+  return { width, height: (width * SETS.phone.h) / SETS.phone.w, x: HOLLOW.x, drop: lerp(150, 0, c) };
+}
+
+/** Turns the frame about the heart of the flower and pushes in on it. Corners that come into view are ground. */
+function spin(rgb, frame) {
+  const t = (frame - FIRST) / (LAST - FIRST);
+  const angle = (-TURN * t * Math.PI) / 180;
+  const scale = lerp(1, PUSH, t * t);
+  const [cos, sin] = [Math.cos(angle) / scale, Math.sin(angle) / scale];
+  const [cx, cy] = [HOLLOW.x * SRC.w, HOLLOW.y * SRC.h];
+  const out = Buffer.alloc(rgb.length);
+  for (let y = 0, o = 0; y < SRC.h; y++) {
+    for (let x = 0; x < SRC.w; x++, o += 3) {
+      const sx = cx + (x - cx) * cos - (y - cy) * sin;
+      const sy = cy + (x - cx) * sin + (y - cy) * cos;
+      const x0 = Math.floor(sx);
+      const y0 = Math.floor(sy);
+      if (x0 < 0 || y0 < 0 || x0 >= SRC.w - 1 || y0 >= SRC.h - 1) {
+        for (let c = 0; c < 3; c++) out[o + c] = GROUND[c];
+        continue;
+      }
+      const fx = sx - x0;
+      const fy = sy - y0;
+      const p = (y0 * SRC.w + x0) * 3;
+      const q = p + SRC.w * 3;
+      for (let c = 0; c < 3; c++) {
+        out[o + c] = Math.round(lerp(lerp(rgb[p + c], rgb[p + 3 + c], fx), lerp(rgb[q + c], rgb[q + 3 + c], fx), fy));
+      }
+    }
+  }
+  return out;
 }
 
 async function toPhone(rgb, frame) {
@@ -129,22 +160,12 @@ async function toPhone(rgb, frame) {
 }
 
 const work = join(tmpdir(), `skyline-film-${process.pid}`);
-const clipFrames = (clip) => {
-  const dir = join(work, clip);
-  mkdirSync(dir, { recursive: true });
-  execFileSync("ffmpeg", ["-v", "error", "-i", `assets/film/clip-${clip}.mp4`, "-s", `${SRC.w}x${SRC.h}`, join(dir, "%04d.png")]);
-  return readdirSync(dir).sort().map((f) => join(dir, f));
-};
+mkdirSync(work, { recursive: true });
+execFileSync("ffmpeg", ["-v", "error", "-i", "assets/film/spin.mp4", "-s", `${SRC.w}x${SRC.h}`, join(work, "%04d.png")]);
+const clip = readdirSync(work).sort().map((f) => join(work, f));
 
-const clips = { b: clipFrames("b"), c: clipFrames("c") };
-
-/** The source picture for a page frame: the still itself at rest, then clip B, then clip C. */
-function source(frame) {
-  if (frame === FIRST) return "docs/storyboard/k1.jpg";
-  const [files, t] =
-    frame < CLIP_C ? [clips.b, (frame - FIRST) / (CLIP_C - FIRST)] : [clips.c, (frame - CLIP_C) / (LAST - CLIP_C)];
-  return files[Math.round(t * (files.length - 1))];
-}
+/** The source picture for a page frame: the still itself at rest, then the clip from its first frame to its last. */
+const source = (frame) => (frame === FIRST ? STILL : clip[Math.round(((frame - FIRST) / (LAST - FIRST)) * (clip.length - 1))]);
 
 const read = (file) => sharp(file).resize(SRC.w, SRC.h, { fit: "fill", kernel: "lanczos3" }).removeAlpha().raw().toBuffer();
 const noise = Object.fromEntries(Object.entries(SETS).map(([name, s]) => [name, noiseField(s.w, s.h)]));
@@ -154,11 +175,10 @@ async function build(name, quality) {
   const dir = `public/film/${name}`;
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  let offset;
   for (let frame = FIRST; frame <= LAST; frame += SETS[name].step) {
-    const rgb = await read(source(frame));
-    if (frame < HOLE) offset = groundOffset(rgb, SRC.w); // later the corner is stone, so keep the last one
-    matchGround(rgb, offset);
+    const raw = await read(source(frame));
+    matchGround(raw, groundOffset(raw, SRC.w)); // the clip's top left corner is ground throughout
+    const rgb = spin(raw, frame);
     const view = name === "phone" ? await toPhone(rgb, frame) : rgb;
     const opened = (frame - HOLE) / (LAST - HOLE);
     const holed = opened > 0;
@@ -183,7 +203,7 @@ for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(SETS)) {
 }
 
 // Posters: the resting still, sharper than a frame, shown until the canvas takes over.
-const still = await sharp("docs/storyboard/k1.jpg").resize(2560, 1440).removeAlpha().raw().toBuffer();
+const still = await sharp(STILL).resize(2560, 1440).removeAlpha().raw().toBuffer();
 matchGround(still, groundOffset(still, 2560));
 await sharp(still, { raw: { width: 2560, height: 1440, channels: 3 } }).webp({ quality: 82, effort: 6 }).toFile("public/film/desktop/poster.webp");
 await sharp("public/film/phone/079.webp").webp({ quality: 82, effort: 6 }).toFile("public/film/phone/poster.webp");

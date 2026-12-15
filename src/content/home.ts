@@ -11,8 +11,13 @@ export const hero = {
   lead: "A full-service agency in Dallas, TX. Strategy, branding, websites and media production, grown by one team.",
   cue: "Scroll to discover",
   action: talk,
-  chip: "Specimen 01",
-  readout: ["Dallas, TX", "32.7767 N, 96.7970 W"],
+  /** Labels for the squares that wander over the hero object. A square without a chip is a bare frame. */
+  trackers: [
+    { chip: "Specimen 01", readout: ["Dallas, TX", "32.7767 N, 96.7970 W"] },
+    { chip: "Strategy", readout: ["Research, positioning,", "naming, voice"] },
+    { chip: "Design" },
+    {},
+  ],
 };
 
 export const vision = {

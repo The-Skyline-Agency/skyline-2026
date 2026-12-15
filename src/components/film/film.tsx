@@ -16,10 +16,10 @@ import { FrameCanvas, type FrameCanvasHandle } from "./frame-canvas";
 import { Hotspots, type Hotspot } from "./hotspots";
 import { LooseStones } from "./loose-stones";
 import { Preloader } from "./preloader";
-import { Tracker } from "./tracker";
+import { Trackers, type Tracker } from "./tracker";
 
 type Props = {
-  hero: { title: string; lead: string; cue: string; action: Action; chip: string; readout: string[] };
+  hero: { title: string; lead: string; cue: string; action: Action; trackers: Tracker[] };
   vision: { tag: string; title: string; text: string };
   worldOne: { label: string[]; title: string; text: string; hotspots: Hotspot[] };
   worldTwo: { title: string; services: { title: string; text: string }[] };
@@ -68,10 +68,11 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
         line.fromTo(targets, from, { duration: end - start, immediateRender: start === 0, ...to }, start);
 
       on(BEATS.heroOut, find("[data-hero]"), { opacity: 1, y: 0 }, { opacity: 0, y: -60 });
+      on(BEATS.loopOut, find("[data-loop]"), { opacity: 1 }, { opacity: 0 });
       line.set(find("[data-hero] a"), { pointerEvents: "none" }, 0.25);
       for (const stone of find<HTMLElement>("[data-stone]")) {
-        const { x, y, grow } = stone.dataset;
-        on(BEATS.heroOut, stone, { xPercent: 0, x: 0, y: 0, scale: 1, opacity: 1 }, { x: `${x}vw`, y: `${y}vh`, scale: Number(grow), ease: "power1.in" });
+        const { x, y, grow, spin } = stone.dataset;
+        on(BEATS.stonesOut, stone, { x: 0, y: 0, scale: 1, rotate: 0 }, { x: `${x}vw`, y: `${y}vh`, scale: Number(grow), rotate: Number(spin), ease: "power1.in" });
       }
       on(BEATS.visionIn, find("[data-vision]"), { opacity: 0, y: 40 }, { opacity: 1, y: 0 });
       on(BEATS.visionOut, find("[data-vision]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40 });
@@ -110,7 +111,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       {runs && <div id="capabilities" className="absolute top-[180svh]" />}
       <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-svh film:overflow-clip">
         <div data-beat="hero" className={beat}>
-          <div data-once className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
+          <div className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
             <picture className="block size-full">
               {/* Short windows do not run the film. The wide still leaves the headline clear there. */}
               <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
@@ -127,11 +128,17 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
                 className="absolute inset-0 size-full"
               />
             )}
+            {/* At rest the flower pulses on a loop that starts and ends on the still; the first scroll hands over to the frames. */}
+            {runs && wide && (
+              <div data-loop className="absolute inset-0">
+                <LoopVideo src="/media/hero-loop.mp4" poster="/film/desktop/poster.webp" active={near === 0} className="absolute inset-0" />
+              </div>
+            )}
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
           <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-forest from-30% to-transparent md:hidden" />
-            <Tracker chip={hero.chip} readout={hero.readout} className="absolute top-[38%] left-[50%] hidden film:block" />
+            <Trackers items={hero.trackers} className="absolute inset-0 hidden film:block" />
             <div className="relative">
               <h1 className="text-display max-w-[10ch]">{hero.title}</h1>
               <Button action={hero.action} variant="outline" className="mt-7 film:pointer-events-auto" />
