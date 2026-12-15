@@ -63,3 +63,7 @@ wp-vet/
 
 # film source clips (large), rebuilt or re-downloaded
 /assets/film/
+
+# playwright
+/test-results/
+/playwright-report/

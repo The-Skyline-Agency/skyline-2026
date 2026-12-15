@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #0f1f10;
+  --color-lime: #c6f19d;
+  --color-paper: #f5f4f2;
+  --color-ink: #0f0f0f;
+  --color-grey: #e0e0e0;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 62.5rem; /* 1000px */
+  --breakpoint-lg: 90rem; /* 1440px */
+  --breakpoint-xl: 120rem; /* 1920px */
+  --breakpoint-2xl: 160rem; /* 2560px */
+
+  --ease-text: cubic-bezier(0.38, 0, 0.35, 1);
+  --ease-panel: cubic-bezier(0.65, 0, 0.39, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-forest);
+    scroll-padding-top: 70px;
+  }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-forest);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Type roles. Sizes run from a 390px phone to 1440px, in rem so text zoom works. */
+@utility text-display {
+  font-size: clamp(2.75rem, 2.1rem + 2.667vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+@utility text-vision {
+  font-size: clamp(2.5rem, 1.943rem + 2.286vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+@utility text-section {
+  font-size: clamp(2.375rem, 1.957rem + 1.714vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+@utility text-card {
+  font-size: clamp(1.75rem, 1.472rem + 1.143vw, 2.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+@utility text-lead {
+  font-size: clamp(1.25rem, 1.157rem + 0.381vw, 1.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+@utility text-label {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.15;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* The page's side padding. */
+@utility px-page {
+  padding-inline: 16px;
+  @variant md {
+    padding-inline: 28px;
+  }
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(12px);
+}
