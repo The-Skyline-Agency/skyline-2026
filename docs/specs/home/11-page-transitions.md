@@ -7,6 +7,8 @@ Two pieces, built separately. **11a, the intro** (pulled forward by the user on 
 
 ## 11a: Intro (first load)
 
+> Replaced on 2026-12-14 by the black loader in [11a-loader.md](11a-loader.md). The plumbing below (milestones, holds, cue, scroll lock) still applies; the look, copy and sweep do not.
+
 ### Reference
 
 The user's reference is a Codegrid tutorial (YouTube `9vrLnWhtlBI`) rebuilding the intro of good-fella.com. Measured on good-fella.com itself, headless Chrome at 1440x900, screencast frames (times from navigation):

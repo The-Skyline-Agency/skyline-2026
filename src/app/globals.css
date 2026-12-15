@@ -539,14 +539,17 @@
 
 /* ------------------------------------------------------------------
    Launch intro (part 11a)
-   Orange from the first paint: the inline script in the layout sets
+   White from the first paint: the inline script in the layout sets
    `intro` (and `intro-lock` for scroll) unless reduced motion is on, so
    without JavaScript nothing covers the page. The component removes
-   itself after the sweep.
+   itself once the halves have parted.
    ------------------------------------------------------------------ */
 
 html.intro-lock {
   overflow: hidden;
+  /* Keep the scrollbar's space while locked, so pins measured under the
+     loader (the banner) don't come out a scrollbar wider than the page. */
+  scrollbar-gutter: stable;
 }
 
 @layer components {
@@ -558,51 +561,49 @@ html.intro-lock {
     position: fixed;
     inset: 0;
     z-index: 100;
-    display: grid;
-    place-items: center;
-    background-color: var(--color-orange);
+    display: block;
     color: var(--color-ink);
   }
-  .launch-intro__loader {
-    display: grid;
-    justify-items: start;
-    gap: 0.8rem;
-  }
-  .launch-intro__lights {
-    display: flex;
-    gap: 0.3rem;
-  }
-  .launch-intro__light {
-    width: max(1rem, 11px);
-    height: max(1rem, 11px);
-    background-color: currentColor;
-    visibility: hidden;
-  }
-  .launch-intro__label {
-    position: relative;
-    overflow: hidden;
-    padding-block: 0.2em;
-    font-size: max(0.92rem, 10px);
-    font-weight: 600;
-    letter-spacing: 0.24em;
-    line-height: 1;
-    text-transform: uppercase;
-    font-variant-numeric: tabular-nums;
-    white-space: pre;
-  }
-  .launch-intro [data-type] {
-    visibility: hidden;
-  }
-  .launch-intro__mask {
-    position: relative;
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-  }
-  .launch-intro__liftoff {
+  /* Two white halves that slide apart; each runs 1px past the middle so no
+     seam shows while they are closed. */
+  .launch-intro__half {
     position: absolute;
-    inset: 0.2em 0 auto;
-    visibility: hidden;
+    left: 0;
+    right: 0;
+    height: calc(50% + 1px);
+    background-color: var(--color-paper);
+  }
+  .launch-intro__half[data-half="top"] {
+    top: 0;
+  }
+  .launch-intro__half[data-half="bottom"] {
+    bottom: 0;
+  }
+  /* The text sits on the bar, both across the middle of the screen. */
+  .launch-intro__loader {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 50%;
+    padding-inline: var(--page-padding);
+  }
+  .launch-intro__title {
+    padding-bottom: 8px;
+    font-size: max(0.75rem, 12px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .launch-intro__bar {
+    position: relative;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--color-ink) 15%, transparent);
+  }
+  .launch-intro__fill {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-ink);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
   }
 
   /* Block reveal (BlockMarks): hidden until the reveal runs. The track runs

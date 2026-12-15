@@ -10,13 +10,10 @@ export const nav: NavLink[] = [
 
 export const contactCta: NavLink = { label: "Contact", href: "/contact" };
 
-// The launch intro on every full page load (part 11a). New copy, waiting for
-// approval in docs/CONTENT.md. Each of the four stage lights lands with its
-// number, counting down from here (04, 03, 02, 01), then the liftoff word shows.
+// The loader on every full page load (part 11a v3, 2026-12-15): the one line
+// of text that sits above the loading bar.
 export const launchIntro = {
-  label: "T-minus",
-  from: 4,
-  liftoff: "Liftoff",
+  title: "The Skyline Agency",
 };
 
 // Legacy site (components/atoms/globals.php).

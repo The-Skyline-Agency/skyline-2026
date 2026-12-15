@@ -2,6 +2,13 @@
 
 Handoff note: where the project stands, what is next, and what is missing. Last updated 2026-10-07. Read this first in a new session, then `docs/PLAN.md`.
 
+## 2026-12-14: new loader, overflow fix, dependency fixes
+
+- **Footer scene (8a), storyboard approved 2026-12-15, building in the lab.** Particle landscape with Nova shaking hands with a person, at the top of every footer, replacing the spinning S and Nova's goodbye. Landscape and Nova are in `/lab/footer-scene`; waiting for the person from Mixamo (user downloads into `assets/3d/person/`). Spec: `docs/specs/home/08a-footer-scene.md`.
+- **Loader (11a v3, 2026-12-15), in review.** After experiment.obys.agency: a white screen in two halves, one line of text ("The Skyline Agency") over a black hairline bar across the middle, each quarter of the bar tied to the same real milestones, creeping between them. At 100 the text and bar fade and the halves slide apart from the middle onto the page. Spec: `docs/specs/home/11a-loader.md`. Copy in `docs/CONTENT.md`.
+- **Horizontal overflow fixed.** The banner pin was measured while the loader hid the scrollbar, so it came out 15px too wide (`scrollbar-gutter: stable` on `html.intro-lock`). Also clipped the spinning `Badge` to its circle and the About office section (`overflow-x-clip`), whose scaled photos poked past the edge.
+- **Dependencies.** Next 16.4.6 and npm audit fixes; `npm audit` is clean.
+
 ## 2026-10-07: the whole site, built in one pass
 
 The user asked for "the rest of the website and all the other pages" at once (overriding the part-by-part gate for this round), creative over the old scope, with references researchdesignagency.com and igniteagency.com, the View Transitions API for page transitions, a spinning 3D logo, ScrollTrigger pins and Ignite-style testimonials. Everything below is **in review**.
@@ -144,4 +151,4 @@ axe: zero violations on all 21 scans. HTML: zero errors on 11 pages.
 
 Fixed in this pass: three.js for the spinning S loads only when the mark nears the screen (mobile Work went from 61 to 90, blocking time from 1,640 ms to 20 ms); video posters go through the image optimizer (WebP, 137 KB to 54 KB); scroll-lit text no longer puts `aria-label` on a `<p>` and its dimmed words stay at 4.5:1 or better (dim 0.6 instead of 0.18); services pillar names at 40% instead of 22%; the logo sits in its own `nav` landmark; the case study facts list is a valid `<dl>`; legal table of contents links are 24px targets.
 
-Known trade-off: mobile LCP sits around 3 s (Google's "good" line is 2.5 s) because the launch intro covers the first paint and headings reveal after hydration (text starts hidden for the masked reveal). Options if field data from real users (Vercel Speed Insights, once enabled) says it matters: skip the intro on phones, or let the hero heading paint before its reveal.
+Phones get the lite start (user, 2026-10-08, `src/lib/lite.ts`): under 768px wide there is no launch intro and no on-load reveal, so text paints with the HTML; scroll animations, Nova and the 3D marks still run. Also dropped the unused italic font and moved hero images to `preload` plus `fetchPriority="high"` (Next 16 deprecates `priority`). Mobile LCP with real throttling (devtools: slow 4G, 4x CPU): 1.4 to 1.5 s on every page, case studies 1.8 to 2.5 s (Airly, a 2048px square cover, sits on the line). Lighthouse's default simulated estimate still reads 2.4 to 3.9 s because it counts every async script as blocking. Confirm with real-user data (Vercel Speed Insights) after launch.

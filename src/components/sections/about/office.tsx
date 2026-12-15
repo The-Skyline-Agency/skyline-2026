@@ -41,7 +41,7 @@ export function Office() {
   );
 
   return (
-    <Section ref={root} className="px-page pb-[10rem]">
+    <Section ref={root} className="px-page overflow-x-clip pb-[10rem]">
       <div className="grid grid-cols-12 gap-(--grid-gap)">
         <div className="col-span-5 col-start-8 mb-[6rem] max-md:col-span-12 max-md:col-start-1">
           <p className="readout">{aboutPage.hq.label}</p>

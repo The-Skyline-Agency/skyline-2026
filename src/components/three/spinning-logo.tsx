@@ -5,22 +5,12 @@ import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } 
 import { ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/hooks/use-media-query";
 import { cn } from "@/lib/utils";
+import { hasWebGL } from "@/lib/webgl";
 import { LogoMark } from "@/components/ui/logo-mark";
 import type { LogoFinish, SpinState } from "./spinning-logo-scene";
 
 const Scene = dynamic(() => import("./spinning-logo-scene"), { ssr: false });
 
-let webgl: boolean | null = null;
-function hasWebGL() {
-  if (webgl === null) {
-    try {
-      webgl = !!document.createElement("canvas").getContext("webgl2");
-    } catch {
-      webgl = false;
-    }
-  }
-  return webgl;
-}
 const noSubscribe = () => () => {};
 
 type SpinningLogoProps = {

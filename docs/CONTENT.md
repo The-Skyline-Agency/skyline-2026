@@ -69,8 +69,8 @@ The reference opens most sections with a two-line sentence above the headline (a
 
 **9. Menu:** ABOUT, WORK, SERVICES, CONTACT
 
-**11a. Intro** (launch countdown, 2026-10-05, **new, waiting for approval**)
-- Countdown under the four stage lights: T-minus 04 / 03 / 02 / 01, then Liftoff.
+**11a. Loader** (v3, asked for by the user 2026-12-15; replaces the v2 status lines and number)
+- One line above the bar, the only text: The Skyline Agency.
 
 ## Site build, 2026-10-07 (new copy, waiting for approval)
 

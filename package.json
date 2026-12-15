@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "model:handshake": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} -b --python-exit-code 1 --python scripts/footer/handshake.py -- assets/3d/nova/nova-fixed.glb assets/3d/handshake-raw.glb && gltf-transform optimize assets/3d/handshake-raw.glb public/models/handshake.glb --compress meshopt --texture-compress false --join false --palette false --flatten false --simplify false --weld false",
     "model:nova": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} -b assets/3d/nova/Astronalt_09_Rig_Website.blend --python-exit-code 1 --python scripts/nova/fix.py -- assets/3d/nova/nova-fixed.glb && gltf-transform optimize assets/3d/nova/nova-fixed.glb public/models/nova.glb --compress meshopt --texture-compress false --join false --palette false --flatten false --simplify false"
   },
   "dependencies": {
@@ -14,7 +15,7 @@
     "@react-three/fiber": "^9.8.1",
     "gsap": "^3.15.0",
     "lenis": "^1.3.26",
-    "next": "16.3.6",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "three": "^0.186.1"
@@ -27,8 +28,13 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.186.0",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@donmccurdy/caporal": {
+      "glob": "^15.0.5"
+    }
   }
 }

@@ -55,7 +55,7 @@ export function Badge({ text, duration = 16, className }: BadgeProps) {
   const fontSize = Math.min(16, ring / (run.length * 0.8));
 
   return (
-    <div ref={root} role="img" aria-label={text} className={cn("relative grid aspect-square place-items-center rounded-full bg-orange text-ink", className)}>
+    <div ref={root} role="img" aria-label={text} className={cn("relative grid aspect-square place-items-center overflow-hidden rounded-full bg-orange text-ink", className)}>
       <svg ref={wheel} viewBox="0 0 200 200" aria-hidden className="absolute inset-0 h-full w-full">
         <defs>
           <path id={`badge-${id}`} d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
