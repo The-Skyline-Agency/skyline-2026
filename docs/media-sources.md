@@ -1,5 +1,7 @@
 # Media sources
 
+Originals of everything below are in `/Users/flavioczuk/Downloads/_sky/skyline/imgs`. New files go there too.
+
 All made in Google Flow with Nano Banana 3 on 2026-12-15, 2720 x 1530, 0 credits.
 
 | File | Made from | Prompt, short form |
@@ -51,3 +53,15 @@ Magnific, License = Free, downloaded 2026-12-15.
 |---|---|---|
 | `leaf.webp` | wirestock | https://www.magnific.com/free-photo/vertical-closeup-shot-fresh-green-leaves-with-many-dewdrops-them_9282968.htm |
 | `fields.webp` | muhammad.abdullah | https://www.magnific.com/free-photo/aerial-view-curved-green-agricultural-fields_426433979.htm |
+
+## Bioluminescent direction, proposed 2026-12-15
+
+Google Flow, Nano Banana 3, 2720 x 1530, 0 credits. Not used on the page until approved.
+
+| File in `imgs` | Made from | Prompt, short form |
+|---|---|---|
+| `Synthetic_organism_with_glowing_..._0bb6a0ef` | the file ending `e1a3c144` as reference | Wide mass of rippling iridescent glass layers with neon edges, neural core, ferns in the gaps, two glass flowers, flat forest green ground |
+| `Synthetic_life_form_..._6b0ac853` | `docs/storyboard/k1.jpg` as reference | The current stone remade in clear glass with a glowing neural network inside |
+| `Synthetic_organism_floating_..._e1a3c144` | text only | Tall stack of glass membranes on near-black green |
+| `Misty_valley_..._2b87a65a` | text only | Fern valley at dusk with glowing glass flowers and light running through the moss |
+| `Glass_jellyfish_..._8a899ae7` | text only | Glass jellyfish with a neural core and a fern inside, on black |
