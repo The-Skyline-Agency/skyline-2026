@@ -51,8 +51,8 @@ test("crossing 1000px swaps the frame set and never stretches the picture", asyn
   await page.setViewportSize({ width: 800, height: 900 });
   await expect(stage(page)).toHaveAttribute("data-set", "phone");
   const gap = () =>
-    stage(page)
-      .locator("canvas")
+    page
+      .getByTestId("frames")
       .evaluate((canvas: HTMLCanvasElement) => {
         const ratio = Math.min(devicePixelRatio, 2);
         return Math.max(Math.abs(canvas.width - canvas.clientWidth * ratio), Math.abs(canvas.height - canvas.clientHeight * ratio));
@@ -77,15 +77,57 @@ test("the capability rows open one at a time, from the keyboard too", async ({ p
   await expect(list.getByText("We launch new brands")).toBeHidden();
 });
 
-test("both worlds keep their still when video is blocked", async ({ page }) => {
-  await page.route(/\.mp4/, (route) => route.abort());
+test("after the burst a ragged hole eats the debris and the dark ground, showing the stars behind", async ({ page }) => {
   await page.goto("/");
-  for (const at of [1, 1.8]) {
-    await goTo(page, at);
-    const stills = stage(page).locator("img[src*='/media/world-']");
-    await expect(stills).toHaveCount(2);
-    for (const still of await stills.all()) await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  /** Alpha at fractions of the frame, read from the shipped file. */
+  const alpha = (set: string, frame: number, points: [number, number][]) =>
+    page.evaluate(
+      async ({ set, frame, points }) => {
+        const image = await createImageBitmap(await (await fetch(`/film/${set}/${String(frame).padStart(3, "0")}.webp`)).blob());
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d")!;
+        context.drawImage(image, 0, 0);
+        return points.map(([x, y]) => context.getImageData(Math.round(x * (image.width - 1)), Math.round(y * (image.height - 1)), 1, 1).data[3]);
+      },
+      { set, frame, points },
+    );
+  for (const set of ["desktop", "phone"]) {
+    expect(await alpha(set, 101, [[0.02, 0.02], [0.5, 0.5]])).toEqual([255, 255]); // the flower and its ground, whole
+    expect(await alpha(set, 181, [[0.5, 0.5], [0.02, 0.02]])).toEqual([0, 255]); // a hole in the middle, the edge still there
+    expect(await alpha(set, 209, [[0.5, 0.5], [0.2, 0.3], [0.8, 0.7], [0.02, 0.98]])).toEqual([0, 0, 0, 0]); // all gone
   }
+  await expect(page.getByTestId("frames")).toHaveCSS("mix-blend-mode", "normal");
+  await expect(page.locator("[data-loop]")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"); // nothing behind the hole but the stars
+});
+
+test("the stars and Nova come in a little before the first slide's words", async ({ page }) => {
+  await page.goto("/");
+  await goTo(page, 0.74); // where the words start to come in
+  const opacity = (selector: string) => page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect.poll(() => opacity("[data-loop]")).toBeLessThan(0.5); // the flower's dark ground is mostly gone
+  await expect.poll(() => opacity("[data-nova]")).toBeGreaterThan(0.5);
+  await expect.poll(() => opacity("[data-one]")).toBeLessThan(0.05);
+});
+
+test("the slides sit on the old site's near-black, with its blurred glow behind the stars", async ({ page }) => {
+  await page.goto("/");
+  await goTo(page, 1);
+  await expect(page.locator("#film")).toHaveCSS("background-color", "rgb(13, 14, 19)");
+  const glow = stage(page).locator("img[src*='/media/glow']");
+  await expect(glow).toBeVisible();
+  await expect.poll(() => glow.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("both slides float on the scroll-driven starfield, with no landscape video", async ({ page }) => {
+  await page.goto("/");
+  const stars = page.getByTestId("starfield");
+  const picture = () => stars.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await goTo(page, 1);
+  await expect(stars).toBeVisible();
+  await expect(stage(page).locator("video[src*='/media/world-'], video[src*='/media/galaxy']")).toHaveCount(0);
+  const before = await picture();
+  await goTo(page, 1.85);
+  await expect.poll(picture).not.toBe(before);
 });
 
 test.describe("reduced motion", () => {
@@ -93,10 +135,54 @@ test.describe("reduced motion", () => {
 
   test("the film becomes four plain blocks, one after the other", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.getByTestId("frames")).toHaveCount(0);
     const tops = await page.locator("[data-beat]").evaluateAll((blocks) => blocks.map((b) => Math.round(b.getBoundingClientRect().top)));
     expect(tops).toHaveLength(4);
     for (let i = 1; i < 4; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1] + 300);
     for (const beat of await page.locator("[data-beat]").all()) await expect(beat).toHaveCSS("opacity", "1");
+  });
+});
+
+test("Nova waits behind the flower frames from the start, no fade, and stays afloat over both slides", async ({ page }) => {
+  await page.goto("/");
+  const nova = page.getByTestId("nova");
+  await goTo(page, 0.3);
+  await expect(nova).toHaveCSS("opacity", "1"); // the frames hide him until their hole opens
+  const [his, theirs] = await page.evaluate(() => [document.querySelector("[data-nova]")!, document.querySelector("[data-beat=hero] > div")!].map((el) => Number(getComputedStyle(el).zIndex)));
+  expect(his).toBeLessThan(theirs);
+  await goTo(page, 1);
+  await expect(nova).toHaveCSS("opacity", "1");
+  await expect(nova.locator("canvas")).toBeVisible();
+  await expect(nova.locator("img")).toHaveCount(0); // no still picture
+  const box = (await nova.boundingBox())!;
+  const view = page.viewportSize()!;
+  // The middle 60% of a wide screen; the whole width of a phone, which has no room to spare.
+  const width = view.width >= 1000 ? view.width * 0.6 : view.width;
+  expect(Math.abs(box.width - width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.x - (view.width - width) / 2)).toBeLessThanOrEqual(1);
+  expect(Math.round(box.height)).toBe(view.height);
+  await goTo(page, 1.85);
+  await expect(nova).toHaveCSS("opacity", "1");
+  await expect(nova.locator("canvas")).toBeVisible();
+  // The services stay clickable through him.
+  const first = page.getByTestId("capabilities-list").getByRole("button").first();
+  await first.click();
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+});
+
+test("the services slide has no chart and no fog over it", async ({ page }) => {
+  await page.goto("/");
+  await goTo(page, 1.85);
+  const two = page.locator('[data-beat="world-two"]');
+  await expect(two.locator("figure")).toHaveCount(0);
+  await expect(two.locator("[data-mist]")).toHaveCount(0);
+  await expect(two.locator('[class*="linear-gradient"]')).toHaveCount(0);
+});
+
+test.describe("with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("Nova is left out", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("nova").locator("canvas, img")).toHaveCount(0);
   });
 });

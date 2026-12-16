@@ -16,18 +16,18 @@ type Props = {
 /** Closing call to action, contact details and links over one dark loop. */
 export function Footer({ id, cta, address, columns, legal, top }: Props) {
   return (
-    <footer id={id} data-nav="light" className="relative overflow-clip bg-forest text-white">
+    <footer id={id} data-nav="light" className="relative overflow-clip bg-night text-white">
       <div aria-hidden className="absolute inset-0">
         <LoopVideo src="/media/footer.mp4" poster="/media/footer.webp" className="size-full" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(15_31_16/0.9),rgb(15_31_16/0.35)_35%,rgb(15_31_16/0.8)_65%,rgb(15_31_16/0.94))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(13_14_19/0.9),rgb(13_14_19/0.35)_35%,rgb(13_14_19/0.8)_65%,rgb(13_14_19/0.94))]" />
       </div>
       <div className="relative px-page pt-28 pb-6 md:pt-36">
         <Reveal className="flex flex-col items-center text-center">
-          <h2 className="text-display max-w-[17ch] text-balance text-lime">{cta.title}</h2>
+          <h2 className="text-display max-w-[17ch] text-balance text-lilac">{cta.title}</h2>
           <p className="text-lead mt-6 max-w-[30ch] text-balance">{cta.text}</p>
           <Button action={cta.action} className="mt-8" />
         </Reveal>
-        <Wordmark className="mt-32 w-full text-lime md:mt-64" />
+        <Wordmark className="mt-32 w-full text-white md:mt-64" />
         <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-white/25 pt-8 md:grid-cols-[1.3fr_0.9fr_1fr_0.9fr_1fr_auto_0.7fr] md:gap-x-6">
           <address className="text-label col-span-2 leading-normal not-italic md:col-span-1">
             {address.map((line) => (
@@ -38,7 +38,7 @@ export function Footer({ id, cta, address, columns, legal, top }: Props) {
           </address>
           {columns.map(({ title, links }) => (
             <nav key={title} aria-label={title} className={links.some(({ label }) => label.includes("@")) ? "col-span-2 md:col-span-1" : ""}>
-              <p className="text-label text-lime">{title}</p>
+              <p className="text-label text-lilac">{title}</p>
               <ul className="mt-3">
                 {links.map(({ label, href }) => (
                   <li key={label}>

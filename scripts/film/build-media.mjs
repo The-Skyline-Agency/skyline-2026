@@ -65,7 +65,7 @@ async function loop(name, seamless = false, steady = false) {
     ? "[0:v]lutrgb=r=val+2:g=val+5:b=val+5,format=yuv420p[v]"
     : "[0:v]split[a][b];[a]trim=1:8,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS[head];[main][head]xfade=fade:duration=1:offset=6,format=yuv420p[v]";
   const args = ["-v", "error", "-y", "-i", source, "-filter_complex", filter, "-map", "[v]", "-an"];
-  execFileSync("ffmpeg", [...args, "-c:v", "libx264", "-preset", "slow", "-b:v", "3200k", "-maxrate", "4500k", "-bufsize", "6400k", "-movflags", "+faststart", `${OUT}/${name}.mp4`]);
+  execFileSync("ffmpeg", [...args, "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "9000k", "-bufsize", "12000k", "-movflags", "+faststart", `${OUT}/${name}.mp4`]);
   const first = execFileSync("ffmpeg", ["-v", "error", "-i", `${OUT}/${name}.mp4`, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], { maxBuffer: 1e8 });
   return seamless ? undefined : webp(name, sharp(first)); // a seamless loop sits on a still of its own
 }

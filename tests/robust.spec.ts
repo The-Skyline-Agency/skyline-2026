@@ -106,9 +106,9 @@ test("the landscapes are not covered when the frames that open the stone never a
   await page.goto("/");
   await goTo(page, 0.3);
   await expect(page.getByTestId("stage")).toHaveAttribute("data-frame", /\d/);
-  await expect(page.locator("canvas")).toHaveCSS("opacity", "1");
+  await expect(page.getByTestId("frames")).toHaveCSS("opacity", "1");
   await goTo(page, 1);
-  await expect(page.locator("canvas")).toHaveCSS("opacity", "0");
+  await expect(page.getByTestId("frames")).toHaveCSS("opacity", "0");
 });
 
 test("frames lost to a dropped connection are fetched again", async ({ page }) => {
@@ -169,11 +169,20 @@ test("every approach step can be reached by Tab and is there for screen readers"
 
 test("switching on reduced motion stops what is already moving", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 1);
+  await goTo(page, 0.1);
   const playing = () => page.locator("video").evaluateAll((all) => all.filter((v) => !(v as HTMLVideoElement).paused).length);
   await expect.poll(playing).toBeGreaterThan(0);
+  await goTo(page, 1);
+  const stars = page.getByTestId("starfield");
+  const picture = () => stars.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const moving = await picture();
+  await expect.poll(picture).not.toBe(moving);
+  await goTo(page, 0.1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(playing).toBe(0);
+  const settled = await picture();
+  await page.waitForTimeout(400);
+  expect(await picture()).toBe(settled);
   await expect(page.locator("html.lenis")).toHaveCount(0);
   await under(page, "#contact");
   await page.waitForTimeout(500);

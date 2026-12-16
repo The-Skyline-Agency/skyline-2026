@@ -51,8 +51,8 @@ Magnific, License = Free, downloaded 2026-12-15.
 
 | File in `public/media/` | Author | Source |
 |---|---|---|
-| `leaf.webp` | wirestock | https://www.magnific.com/free-photo/vertical-closeup-shot-fresh-green-leaves-with-many-dewdrops-them_9282968.htm |
-| `fields.webp` | muhammad.abdullah | https://www.magnific.com/free-photo/aerial-view-curved-green-agricultural-fields_426433979.htm |
+| `rocket.webp` | Magnific (AI-generated, free) | https://www.magnific.com/free-ai-image/rocket-launch-towards-moon_417085638.htm |
+| `earth.webp` | Magnific (free) | https://www.magnific.com/free-photo/planet-earth-background_49654956.htm |
 
 ## Bioluminescent direction, proposed 2026-12-15
 
@@ -107,6 +107,17 @@ Google Flow. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs/alien-w
 Earlier stills in the same folder (`valley`, `highland`, `valley-cables`, `highland-cables`, `mars-*`) were rejected options, 0 credits. Measured wobble after `build-media.mjs`: 0.01 to 0.07 px a frame.
 
 Flow total so far: about 238 credits. The close-up desert take is no longer used.
+
+### 1080p sources, 2026-12-16
+
+The 720p takes looked soft when stretched full screen. Flow's "1080p Upscaled" download of the same four takes now feeds `assets/film/`. Flow showed no credit price on that option and none was asked for.
+
+| Original (in `_sky/skyline/imgs`) | Feeds |
+|---|---|
+| `alien-worlds/world-one-take-1080p.mp4` | `assets/film/world-one.mp4` |
+| `alien-worlds/world-two-wide-take-1080p.mp4` | `assets/film/world-two.mp4` |
+| `hero-flow/take-2-continuous-1080p.mp4` | `assets/film/flower.mp4` and the hero frames |
+| `hero-clips/hero-loop-1080p.mp4` | `assets/film/hero-loop.mp4` |
 
 ## Hero scan ring
 

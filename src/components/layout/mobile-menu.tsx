@@ -33,7 +33,7 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
 
   return (
     <div className="md:hidden">
-      <button type="button" onClick={open} className="text-label h-10 rounded-[8px] bg-lime px-4 text-forest active:scale-[0.97]">
+      <button type="button" onClick={open} className="text-label h-10 rounded-[8px] bg-lilac px-4 text-night active:scale-[0.97]">
         Menu
       </button>
       <dialog
@@ -41,11 +41,11 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
         aria-label="Menu"
         data-lenis-prevent
         onClose={() => lock(false)}
-        className="m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-forest px-page pb-6 text-white transition-[opacity,translate] duration-300 ease-out open:flex motion-reduce:transition-none starting:open:-translate-y-4 starting:open:opacity-0"
+        className="m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-night px-page pb-6 text-white transition-[opacity,translate] duration-300 ease-out open:flex motion-reduce:transition-none starting:open:-translate-y-4 starting:open:opacity-0"
       >
         <div className="flex h-[70px] shrink-0 items-center justify-between">
           <Wordmark className="h-5 w-auto" />
-          <button type="button" onClick={close} className="text-label h-10 rounded-[8px] bg-lime px-4 text-forest active:scale-[0.97]">
+          <button type="button" onClick={close} className="text-label h-10 rounded-[8px] bg-lilac px-4 text-night active:scale-[0.97]">
             Close
           </button>
         </div>
@@ -53,7 +53,7 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
           <ul className="space-y-8">
             {items.map((item) => (
               <li key={item.label}>
-                {item.children && <p className="text-label mb-2 text-lime">{item.label}</p>}
+                {item.children && <p className="text-label mb-2 text-lilac">{item.label}</p>}
                 <ul>
                   {(item.children ?? [item]).map((link) => (
                     <li key={link.label}>

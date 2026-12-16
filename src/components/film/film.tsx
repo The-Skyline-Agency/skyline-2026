@@ -2,11 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChartCard } from "@/components/ui/chart-card";
 import { LoopVideo } from "@/components/ui/loop-video";
 import { Tag } from "@/components/ui/tag";
 import type { Action } from "@/content/types";
-import type { Point } from "@/lib/chart";
 import { BEATS, FILM_HEIGHT, FILM_QUERY, frameAt } from "@/lib/film";
 import { gsap, useGSAP } from "@/lib/motion";
 import { bringOn, useStageAnchor } from "@/lib/scroll";
@@ -16,14 +14,15 @@ import { FrameCanvas, type FrameCanvasHandle } from "./frame-canvas";
 import { Hotspots, type Hotspot } from "./hotspots";
 import { LooseStones } from "./loose-stones";
 import { Preloader } from "./preloader";
+import { Starfield } from "./starfield";
 import { Trackers, type Tracker } from "./tracker";
+import { DesertNova } from "@/components/nova/desert-nova";
 
 type Props = {
   hero: { title: string; lead: string; cue: string; action: Action; trackers: Tracker[] };
   vision: { tag: string; title: string; text: string };
   worldOne: { label: string[]; title: string; text: string; hotspots: Hotspot[] };
   worldTwo: { title: string; services: { title: string; text: string }[] };
-  chart: { title: string; label: string; points: Point[] };
 };
 
 const SCROLL = FILM_HEIGHT - 1; // viewports the stage stays pinned for
@@ -32,18 +31,19 @@ const layer = "relative flex min-h-svh px-page pt-[100px] pb-6 film:pointer-even
 const waiting = "film:opacity-0"; // until the timeline takes over
 
 /**
- * The opening: a stone that turns and opens as you scroll, then the two landscapes behind it.
+ * The opening: a stone that turns and opens as you scroll, then two slides on a star field.
  * Beats are stacked blocks by default. With the `film:` variant they share one pinned stage.
- * Back to front: landscapes (z-0), stone (z-10), mist, loose stones (z-20), text (z-30).
+ * Back to front: star field (z-0), Nova (z-5), stone (z-10), loose stones (z-20), text (z-30).
+ * Nova floats from the start, hidden behind the flower frames until their hole opens, then stays to the end while the slides change around him.
  */
-export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
+export function Film({ hero, vision, worldOne, worldTwo }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const frames = useRef<FrameCanvasHandle>(null);
   const runs = useMedia(FILM_QUERY);
   const wide = useMedia("(min-width: 1000px)");
   const set = wide ? "desktop" : "phone";
-  const [near, setNear] = useState(0); // 0: stone only, 1: first landscape, 2: both, 3: second
+  const [near, setNear] = useState(0); // 0: stone only, 1: first slide, 2: both, 3: second
 
   useGSAP(
     () => {
@@ -85,9 +85,6 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       line.fromTo(find("[data-word]"), { opacity: 0.35 }, { opacity: 1, duration: 0.05, stagger: 0.007 }, 0.84);
       line.fromTo(find("[data-hotspot]"), { scale: 0 }, { scale: 1, duration: 0.1, stagger: 0.04, ease: "back.out(1.6)" }, 0.8);
       on(BEATS.worldOneOut, find("[data-one]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40 });
-      on(BEATS.cross, find("[data-land-one]"), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.18 });
-      on([1.05, 1.3], find("[data-mist]"), { opacity: 0 }, { opacity: 0.8 });
-      on([1.35, 1.7], find("[data-mist]"), { opacity: 0.8 }, { opacity: 0.25 });
 
       on(BEATS.worldTwoIn, find("[data-two]"), { opacity: 0, y: 60 }, { opacity: 1, y: 0 });
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 1.5);
@@ -107,10 +104,16 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
   const landscape = near === 0 ? "film:invisible" : ""; // or it would show through while the stone fades up
 
   return (
-    <section ref={section} id="film" data-nav="light" className="relative bg-forest text-white film:h-[420svh]">
+    <section ref={section} id="film" data-nav="light" className="relative bg-night text-white film:h-[420svh]">
       <Preloader waitFor="[data-testid=poster]" />
       {runs && <div id="capabilities" className="absolute top-[180svh]" />}
       <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-svh film:overflow-clip">
+        {/* The old site's ground: its blurred glow (assets/3d/letter-s/textures/bg.png) on near-black, under one star field lifted by the scroll. First, so it paints under the stacked beats too. */}
+        <div className={`absolute inset-0 film:z-0 ${landscape}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a full-bleed backdrop, already compressed */}
+          <img src="/media/glow.webp" alt="" loading="lazy" className="absolute inset-x-0 top-0 h-svh w-[200vw] max-w-none object-none object-left-top sm:w-full sm:object-cover" />
+          <Starfield active={!runs || near >= 1} className="absolute inset-0" />
+        </div>
         <div data-beat="hero" className={beat}>
           <div className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
             <picture className="block size-full">
@@ -118,9 +121,9 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
               <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
               <img data-testid="poster" src="/film/phone/poster.webp" alt="" fetchPriority="high" className="size-full object-cover group-data-ready/stage:invisible" />
             </picture>
-            {/* The flower frames follow the scroll, then fade straight to the first landscape. Black in them drops out through screen blending. */}
+            {/* The flower frames follow the scroll on a baked night ground; after the burst a ragged hole in them eats the debris and the ground, and the stars behind show through. */}
             {runs && (
-              <div data-loop className="absolute inset-0 bg-forest">
+              <div data-loop className="absolute inset-0">
                 <FrameCanvas
                   ref={frames}
                   set={set}
@@ -128,7 +131,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
                     stage.current!.dataset.frame = String(frame);
                     stage.current!.dataset.ready = "";
                   }}
-                  className="absolute inset-0 size-full mix-blend-screen"
+                  className="absolute inset-0 size-full"
                 />
                 {/* The scan ring (scripts/film/scan-ring.mjs): rough rings on black, screen-blended over the flower. */}
                 <div data-scan className="absolute inset-0 mix-blend-screen">
@@ -139,7 +142,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
           <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-forest from-30% to-transparent md:hidden" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-night from-30% to-transparent md:hidden" />
             <Trackers items={hero.trackers} className="absolute inset-0 hidden film:block" />
             <div className="relative">
               <h1 className="text-display max-w-[10ch]">{hero.title}</h1>
@@ -154,7 +157,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
 
         <div data-beat="vision" className={beat}>
           <div data-vision className={`${layer} ${waiting} flex-col items-center justify-center text-center`}>
-            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_52%,rgb(15_31_16/0.74),rgb(15_31_16/0.45)_55%,transparent)]" />
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_52%,rgb(13_14_19/0.74),rgb(13_14_19/0.45)_55%,transparent)]" />
             <div className="relative flex flex-col items-center">
               <Tag>{vision.tag}</Tag>
               <h2 className="text-vision mt-6 max-w-[14ch]">{vision.title}</h2>
@@ -164,10 +167,6 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
         </div>
 
         <div data-beat="world-one" className={beat}>
-          <div data-land-one className={`absolute inset-0 film:z-[1] ${landscape}`}>
-            <LoopVideo src="/media/world-one.mp4" poster="/media/world-one.webp" active={near === 1 || near === 2} className="size-full" />
-            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(15_31_16/0.82),rgb(15_31_16/0.72)_34%,rgb(15_31_16/0.3)_55%,rgb(15_31_16/0.35))] md:bg-[linear-gradient(to_right,rgb(15_31_16/0.82),rgb(15_31_16/0.55)_38%,transparent_70%),linear-gradient(to_bottom,rgb(15_31_16/0.6),transparent_22%)]" />
-          </div>
           <div data-one className={`${layer} ${waiting} flex-col md:justify-between`}>
             <p className="text-label hidden md:block">
               {worldOne.label.map((line) => (
@@ -191,22 +190,13 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
         </div>
 
         <div data-beat="world-two" id={runs ? undefined : "capabilities"} className={beat}>
-          <div className={`absolute inset-0 film:z-0 ${landscape}`}>
-            <LoopVideo src="/media/world-two.mp4" poster="/media/world-two.webp" active={near >= 2} className="size-full" />
-            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(15_31_16/0.72),rgb(15_31_16/0.35)_45%,rgb(15_31_16/0.2))]" />
-          </div>
-          <div data-mist aria-hidden className={`absolute inset-0 hidden mix-blend-screen film:z-[2] film:block ${waiting}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
-            <img src="/media/mist.webp" alt="" loading="lazy" className="absolute -inset-x-[15%] inset-y-0 h-full w-[130%] max-w-none object-cover [animation:drift_24s_ease-in-out_infinite_alternate]" />
-          </div>
           <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:flex-row md:items-end`} onFocus={(event) => runs && bringOn(section.current!, 1.85, event)}>
-            <div className="md:flex md:h-full md:max-w-[30rem] md:flex-col md:justify-between">
-              <h2 className="text-vision max-w-[12ch]">{worldTwo.title}</h2>
-              <ChartCard {...chart} className="mt-5 w-[200px] bg-forest/65! film:short:hidden md:w-[300px]" />
-            </div>
+            <h2 className="text-vision max-w-[12ch] md:self-start">{worldTwo.title}</h2>
             <Accordion id="capabilities" items={worldTwo.services} className="w-full md:max-w-[26rem]" />
           </div>
         </div>
+        {/* Only in the pinned film: stacked beats have no one screen for him to float over. He roams the middle 60% of wide screens. */}
+        <DesertNova active={runs && near >= 1} className="absolute inset-y-0 inset-x-0 hidden film:block film:z-[5] md:inset-x-[20vw]" />
       </div>
     </section>
   );

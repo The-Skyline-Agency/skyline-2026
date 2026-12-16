@@ -113,5 +113,5 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
     };
   }, [set]);
 
-  return <canvas ref={canvas} aria-hidden className={`transition-opacity duration-300 ${className}`} />;
+  return <canvas ref={canvas} data-testid="frames" aria-hidden className={`transition-opacity duration-300 ${className}`} />;
 }

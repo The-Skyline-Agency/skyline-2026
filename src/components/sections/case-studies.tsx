@@ -69,7 +69,7 @@ function RoundButton({ label, className = "", ...rest }: { label: string; disabl
       type="button"
       aria-label={label}
       {...rest}
-      className="grid size-14 place-items-center rounded-full bg-forest text-lime transition-[opacity,scale] duration-150 active:scale-95 disabled:cursor-default disabled:opacity-25"
+      className="grid size-14 place-items-center rounded-full bg-night text-lilac transition-[opacity,scale] duration-150 active:scale-95 disabled:cursor-default disabled:opacity-25"
     >
       <svg aria-hidden viewBox="0 0 16 12" className={`w-4 fill-none stroke-current stroke-[1.6] ${className}`}>
         <path d="M0 6h15M10 1l5 5-5 5" />

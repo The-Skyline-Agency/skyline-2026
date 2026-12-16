@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { PixelEdge } from "@/components/ui/pixel-edge";
 import { Reveal } from "@/components/ui/reveal";
 import { Tag } from "@/components/ui/tag";
 import type { Picture } from "@/content/types";
@@ -33,8 +34,8 @@ const places = {
     { at: "md:left-[85%] md:top-[34%] md:w-[12%] aspect-[3/4]", from: [40, 15] },
   ],
   stats: [
-    { at: "md:left-[21%] md:top-[21%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-18, -45], tone: "bg-forest text-white" },
-    { at: "md:left-[70%] md:top-[32%] md:w-[12%] aspect-square", from: [20, 55], tone: "bg-lime text-forest" },
+    { at: "md:left-[21%] md:top-[21%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-18, -45], tone: "bg-night text-white" },
+    { at: "md:left-[70%] md:top-[32%] md:w-[12%] aspect-square", from: [20, 55], tone: "bg-lilac text-night" },
     { at: "md:left-[25%] md:top-[70%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-10, 60], tone: "bg-ink text-white" },
   ],
 };
@@ -65,7 +66,9 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
 
   return (
     // Under the approach stage it slides up over the last step, which holds still (the stage keeps one spare viewport for it).
-    <section ref={section} id={id} data-nav="dark" className="relative z-10 overflow-clip bg-paper px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
+    // Clipped by clip-path, not overflow, so the pixel seam (6/17 of the width tall) can stand above the top.
+    <section ref={section} id={id} data-nav="dark" className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-36vw_0_0)] px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
+      <PixelEdge className="text-paper" />
       <div data-copy className="relative mx-auto flex flex-col items-center text-center md:absolute md:top-1/2 md:left-1/2 md:w-[35%] md:-translate-1/2">
         <Reveal className="flex flex-col items-center">
           <Tag>{tag}</Tag>

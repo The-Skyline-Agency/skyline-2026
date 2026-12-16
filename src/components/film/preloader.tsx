@@ -30,7 +30,7 @@ export function Preloader({ waitFor }: { waitFor: string }) {
       aria-hidden
       data-testid="preloader"
       style={{ animationDelay: ready ? "0.1s" : "1.5s" }}
-      className="pointer-events-none fixed inset-0 z-[60] hidden place-items-center bg-ink text-lime [animation:lift_0.45s_var(--ease-text)_forwards] film:grid"
+      className="pointer-events-none fixed inset-0 z-[60] hidden place-items-center bg-ink text-lilac [animation:lift_0.45s_var(--ease-text)_forwards] film:grid"
     >
       <SMark className="w-14 [animation:breathe_1.2s_ease-in-out_infinite]" />
     </div>

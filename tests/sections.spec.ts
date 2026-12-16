@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const LIME = "rgb(198, 241, 157)";
+const LILAC = "rgb(205, 180, 255)";
 /** Puts the top of an element at the top of the window, plus some viewports. */
 const goTo = (page: Page, selector: string, viewports = 0) =>
   page.locator(selector).evaluate((el, v) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + v * innerHeight, behavior: "instant" }), viewports);
@@ -13,12 +13,12 @@ test.describe("services", () => {
     for (const card of await cards.all()) await expect(card).toHaveAttribute("href", "#capabilities");
   });
 
-  test("a lime circle grows from the arrow to fill a card on hover and on keyboard focus", async ({ page, isMobile }) => {
+  test("a lilac circle grows from the arrow to fill a card on hover and on keyboard focus", async ({ page, isMobile }) => {
     await page.goto("/");
     const cards = page.locator("#services a");
     await cards.first().scrollIntoViewIfNeeded();
     const fill = (i: number) => cards.nth(i).locator("[data-fill]");
-    await expect(fill(0)).toHaveCSS("background-color", LIME);
+    await expect(fill(0)).toHaveCSS("background-color", LILAC);
     await expect(fill(0)).toHaveCSS("clip-path", /^circle\(0px at/);
     if (!isMobile) {
       await cards.first().hover();
@@ -150,5 +150,53 @@ test.describe("reduced motion", () => {
     }
     for (let i = 1; i < 4; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1] + 200);
     for (const tile of await page.locator("#solves [data-tile]").all()) await expect(tile).toHaveCSS("transform", "none");
+  });
+});
+
+test.describe("pixel seams", () => {
+  /** How many of an edge's cells show. */
+  const shown = (page: Page, id: string) =>
+    page.locator(`#${id} [data-pixel-edge] > *`).evaluateAll((cells) => cells.filter((cell) => getComputedStyle(cell).opacity === "1").length);
+  /** Puts the top of a section `at` of the way down the window. */
+  const seamAt = (page: Page, id: string, at: number) =>
+    page.locator(`#${id}`).evaluate((el, a) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - a * innerHeight, behavior: "instant" }), at);
+
+  for (const id of ["services", "solves"]) {
+    test(`the top of ${id} breaks into square pixels of its own colour that fill in as it rises`, async ({ page }) => {
+      await page.goto("/");
+      const edge = page.locator(`#${id} [data-pixel-edge]`);
+      const cells = edge.locator("> *");
+      const total = await cells.count();
+      expect(total).toBe(17 * 6); // 17 big tiles across, six rows so its top thins out into scattered pixels
+      const across = await cells.first().evaluate((cell) => cell.parentElement!.clientWidth / cell.clientWidth);
+      expect(Math.round(across)).toBe(17);
+      // It sits on the seam, above the section, in the section's colour, in square cells.
+      const [edgeBox, sectionBox, cell] = await Promise.all([edge.boundingBox(), page.locator(`#${id}`).boundingBox(), cells.first().boundingBox()]);
+      expect(Math.abs(edgeBox!.y + edgeBox!.height - sectionBox!.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(cell!.width - cell!.height)).toBeLessThanOrEqual(1);
+      const colour = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
+      await expect(cells.first()).toHaveCSS("background-color", colour);
+      await seamAt(page, id, 1.05); // still below the window
+      await expect.poll(() => shown(page, id)).toBe(0);
+      await seamAt(page, id, 0.75); // on its way up: ragged
+      await expect.poll(() => shown(page, id)).toBeGreaterThan(0);
+      expect(await shown(page, id)).toBeLessThan(total);
+      // While any of the band is on screen it stays broken, so its top line never shows.
+      await page.locator(`#${id}`).evaluate((el, band) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - band - 0.02 * innerHeight, behavior: "instant" }), edgeBox!.height);
+      await page.waitForTimeout(200);
+      expect(await shown(page, id)).toBeLessThan(total);
+      await page.locator(`#${id}`).evaluate((el, band) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - band + 2, behavior: "instant" }), edgeBox!.height);
+      await expect.poll(() => shown(page, id)).toBe(total); // solid only once its top has left the window
+    });
+  }
+
+  test("with reduced motion the seams stay straight", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    for (const id of ["services", "solves"]) {
+      await seamAt(page, id, 0.5);
+      await page.waitForTimeout(200);
+      expect(await shown(page, id)).toBe(0);
+    }
   });
 });

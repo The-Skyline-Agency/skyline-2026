@@ -40,9 +40,9 @@ export function Nav({ items, talk }: Props) {
     <>
       <header
         ref={bar}
-        className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-[color,translate] duration-300 ease-out focus-within:translate-y-0 motion-reduce:translate-y-0 ${away ? "-translate-y-[74px]" : ""} ${tone === "light" ? "text-white" : "text-forest"}`}
+        className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-[color,translate] duration-300 ease-out focus-within:translate-y-0 motion-reduce:translate-y-0 ${away ? "-translate-y-[74px]" : ""} ${tone === "light" ? "text-white" : "text-night"}`}
       >
-        <a href="#main" className="text-label sr-only rounded-[4px] bg-lime px-3 py-2 text-forest focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
+        <a href="#main" className="text-label sr-only rounded-[4px] bg-lilac px-3 py-2 text-night focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
           Skip to content
         </a>
         <a href="#main" aria-label="Skyline, back to top" className="py-3">
@@ -55,7 +55,7 @@ export function Nav({ items, talk }: Props) {
         </nav>
         <a href={talk.href} className="group text-label hidden items-center gap-3 py-3 md:flex">
           {talk.label}
-          <ArrowChip className="size-6 bg-lime text-forest" />
+          <ArrowChip className="size-6 bg-lilac text-night" />
         </a>
         <MobileMenu items={items} talk={talk} />
       </header>
@@ -129,7 +129,7 @@ function Dropdown({ item, tone }: { item: NavItem; tone: "light" | "dark" }) {
             <a
               href={child.href}
               onClick={() => setOpen(false)}
-              className={`text-label block rounded-[8px] px-4 py-4 backdrop-blur-[12px] transition-colors hover:bg-lime hover:text-forest ${tone === "light" ? "bg-white/16" : "bg-forest/10"}`}
+              className={`text-label block rounded-[8px] px-4 py-4 backdrop-blur-[12px] transition-colors hover:bg-lilac hover:text-night ${tone === "light" ? "bg-white/16" : "bg-night/10"}`}
             >
               {child.label}
             </a>

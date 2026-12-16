@@ -20,7 +20,7 @@ export default function Home() {
     <>
       <Nav items={nav} talk={talk} />
       <main id="main" tabIndex={-1} className="outline-none">
-        <Film hero={hero} vision={vision} worldOne={worldOne} worldTwo={worldTwo} chart={totals} />
+        <Film hero={hero} vision={vision} worldOne={worldOne} worldTwo={worldTwo} />
         <Services id="services" {...services} />
         <Approach {...approach} chart={totals} />
         <Collage id="solves" {...solves} projects={collageProjects} macros={["/media/macro-board.webp", "/media/macro-gills.webp"]} />

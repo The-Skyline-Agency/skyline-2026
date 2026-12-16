@@ -18,18 +18,18 @@ export function News({ id, tag, title, posts }: Props) {
       <ul className="mt-10 grid gap-3 md:mt-14 md:grid-cols-3">
         {posts.map((post, i) => (
           <Reveal key={post.slug} as="li" kind="panel" delay={i * 0.1}>
-            <article className="flex h-full flex-col overflow-hidden rounded-[16px] bg-white text-forest">
+            <article className="flex h-full flex-col overflow-hidden rounded-[16px] bg-white text-night">
               <div className="relative aspect-[4/3]">
                 <Image src={post.picture.src} alt={post.picture.alt} fill sizes="(min-width: 1000px) 33vw, 100vw" className="object-cover" />
               </div>
               <div className="flex grow flex-col gap-10 p-5">
                 <p className="text-label flex items-center justify-between gap-4">
-                  <span className="rounded-[4px] bg-lime px-2 py-1.5">{post.topic}</span>
+                  <span className="rounded-[4px] bg-lilac px-2 py-1.5">{post.topic}</span>
                   <time dateTime={post.date}>{day.format(new Date(post.date))}</time>
                 </p>
                 <div className="mt-auto">
                   <h3 className="text-card">{post.title}</h3>
-                  <p className="mt-4 border-t border-forest/15 pt-4 leading-snug text-forest/75">{post.text}</p>
+                  <p className="mt-4 border-t border-night/15 pt-4 leading-snug text-night/75">{post.text}</p>
                 </div>
               </div>
             </article>

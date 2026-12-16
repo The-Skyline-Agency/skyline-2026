@@ -91,7 +91,7 @@ export function Approach({ steps, roster, pill, chart }: Props) {
                   <ul className="absolute top-[100px] right-4 bottom-[50%] flex flex-col justify-around md:top-[16%] md:right-[8%] md:bottom-[16%]">
                     {step.labels.map((label) => (
                       <li key={label} className="text-label flex items-center gap-3 text-[0.75rem] md:text-[0.875rem]">
-                        <span aria-hidden className="size-2.5 rounded-full bg-lime shadow-[0_0_14px_4px_rgb(198_241_157/0.55)]" />
+                        <span aria-hidden className="size-2.5 rounded-full bg-lilac shadow-[0_0_14px_4px_rgb(205_180_255/0.55)]" />
                         {label}
                       </li>
                     ))}
@@ -104,7 +104,7 @@ export function Approach({ steps, roster, pill, chart }: Props) {
                       <span className="text-label">{roster.label}</span>
                       <span className="text-lead">{roster.figure}</span>
                     </p>
-                    <p className="text-label inline-block rounded-full bg-lime px-4 py-2 text-forest">{pill}</p>
+                    <p className="text-label inline-block rounded-full bg-lilac px-4 py-2 text-night">{pill}</p>
                   </div>
                 )}
               </div>

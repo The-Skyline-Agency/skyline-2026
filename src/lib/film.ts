@@ -12,7 +12,8 @@ export const BEATS = {
   stone: [0, 0.8],
   heroOut: [0.015, 0.33],
   stonesOut: [0, 0.6],
-  loopOut: [0.7, 0.85],
+  /** The flower's dark ground lifts off the stars and Nova right after the burst (frame 180), just before the first slide's words */
+  loopOut: [0.62, 0.74],
   visionIn: [0.17, 0.3],
   visionOut: [0.42, 0.53],
   worldOneIn: [0.74, 0.9],

@@ -1,11 +1,11 @@
-// Renders the hero scan ring: two crinkled, grainy yellow-lime rings that grow out of the centre,
+// Renders the hero scan ring: two crinkled, grainy lilac rings that grow out of the centre,
 // drift apart and break up, on black (the page screen-blends it). 7 s loop, the ring lives for 3 s.
 // Usage: node scripts/film/scan-ring.mjs public/media/scan-ring.mp4
 import { spawn } from "node:child_process";
 
 const out = process.argv[2] ?? "public/media/scan-ring.mp4";
 const W = 1280, H = 720, FPS = 30, LOOP = 7, LIFE = 3;
-const COLOUR = [206, 230, 44];
+const COLOUR = [190, 150, 255];
 
 // Seeded random, so every render is the same clip.
 let seed = 7;

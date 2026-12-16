@@ -71,14 +71,14 @@ export const services = {
       label: "Launch a brand",
       title: "New Brands, Built From the Ground Up",
       href: "#capabilities",
-      picture: { src: "/media/leaf.webp", alt: "" },
+      picture: { src: "/media/rocket.webp", alt: "" },
     },
     {
       id: "grow",
       label: "Grow a brand",
       title: "Established Brands, Ready for a New Season",
       href: "#capabilities",
-      picture: { src: "/media/fields.webp", alt: "" },
+      picture: { src: "/media/earth.webp", alt: "" },
     },
   ],
 };

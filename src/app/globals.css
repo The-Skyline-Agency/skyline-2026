@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #0f1f10;
-  --color-lime: #c6f19d;
+  --color-night: #0d0e13;
+  --color-lilac: #cdb4ff;
   --color-paper: #f5f4f2;
   --color-ink: #0f0f0f;
   --color-grey: #e0e0e0;
@@ -40,12 +40,12 @@
 
 @layer base {
   html {
-    background: var(--color-forest);
+    background: var(--color-night);
     scroll-padding-top: 70px;
   }
   body {
     font-family: var(--font-sans);
-    color: var(--color-forest);
+    color: var(--color-night);
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3 {

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0f1f10" };
+export const viewport: Viewport = { themeColor: "#0d0e13" };
 
 // Marks JavaScript as available before first paint, so only then may content start hidden.
 // If the app has not started after 6s its files were lost: the page falls back to plain blocks.

@@ -18,7 +18,7 @@ type Props = { project: Project; layout: keyof typeof layouts };
 export function ProjectCard({ project, layout }: Props) {
   const { name, title, line, year, picture, href } = project;
   const style = layouts[layout];
-  const className = `group overflow-hidden rounded-[16px] bg-white text-forest ${style.card}`;
+  const className = `group overflow-hidden rounded-[16px] bg-white text-night ${style.card}`;
   const content = (
     <>
       <div className={`relative overflow-hidden ${style.picture}`}>
@@ -32,12 +32,12 @@ export function ProjectCard({ project, layout }: Props) {
       </div>
       <div className={`flex grow flex-col justify-between ${style.body}`}>
         <div className="flex items-start justify-between gap-4">
-          <p className="text-label rounded-[4px] bg-lime px-2 py-1.5">{name}</p>
-          {href && <ArrowChip className="size-9 bg-forest text-lime" />}
+          <p className="text-label rounded-[4px] bg-lilac px-2 py-1.5">{name}</p>
+          {href && <ArrowChip className="size-9 bg-night text-lilac" />}
         </div>
         <div>
           <h3 className="text-card">{title}</h3>
-          <p className="text-label mt-5 flex justify-between gap-6 border-t border-forest/15 pt-4">
+          <p className="text-label mt-5 flex justify-between gap-6 border-t border-night/15 pt-4">
             <span>{line}</span>
             <span>{year}</span>
           </p>

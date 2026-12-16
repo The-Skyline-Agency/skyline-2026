@@ -25,7 +25,7 @@ Visitors are founders, marketing leads and business owners choosing an agency. T
 
 ## Anti-goals
 
-- Anything from the astronaut version: Nova, orange, space wording, the extrafazant.nl layout.
+- Anything from the astronaut version: Nova, orange, space wording, the extrafazant.nl layout. Exception (user, 2026-12-16): the 3D Nova from the `test` branch floats in the desert beat (`src/components/nova/`). He is imagery only; the copy still never mentions him.
 - Plants that look plastic, procedural or melted. The last 3D homepage was rejected for blobs, blur, text over moving 3D, and no storyboard.
 - Invented clients, figures, quotes or chart data.
 - Claims that Skyline sells AI services. AI is part of the look only, until the user says otherwise.
@@ -50,11 +50,11 @@ The page code is the same for the first two: it plays a numbered set of frames.
 
 ## Stack
 
-The builder's starting point, from the versions the project last ran on: Next.js 16 (App Router, static), React 19, TypeScript, Tailwind CSS 4, GSAP with ScrollTrigger, Lenis. Geist and Geist Mono through `next/font`. No three.js, no Motion, no Lottie. The existing `.claude/launch.json` (`next-dev`, port 3000) stays valid.
+The builder's starting point, from the versions the project last ran on: Next.js 16 (App Router, static), React 19, TypeScript, Tailwind CSS 4, GSAP with ScrollTrigger, Lenis. Geist and Geist Mono through `next/font`. No Motion, no Lottie. three.js and @react-three/fiber only for the 3D Nova in the desert beat (user, 2026-12-16). The existing `.claude/launch.json` (`next-dev`, port 3000) stays valid.
 
 ## Look
 
-Colors, type sizes, tracking and breakpoints are Alethia's, as listed in the teardown: forest `#0f1f10`, lime `#c6f19d`, paper `#f5f4f2`, white, near black `#0f0f0f`.
+Colors, type sizes, tracking and breakpoints are Alethia's, as listed in the teardown: forest `#0f1f10`, lime `#c6f19d`, paper `#f5f4f2`, white, near black `#0f0f0f`. Changed by the user on 2026-12-16: the greens are now purples, night `#0d0e13` (was forest; first `#150d26`, then the old Skyline site's near-black on the user's word) and lilac `#cdb4ff` (was lime); the tokens are renamed to match.
 
 The world is synthetic organic, about half nature and half machine. Nature: wet stone, moss, ferns, ivy, small white flowers. Machine: dark green and matte black circuit boards with fine gold traces, black microchips, heat sinks, brushed aluminium brackets, round connectors, and thin braided cables in black, silver and pale lime that run through the moss like roots. Flowers are glass-like, with fibre optic stems. Tiny lime status lights pick up the page's lime. Moss always creeps over the edges of the electronics, so neither side looks placed on top of the other.
 
