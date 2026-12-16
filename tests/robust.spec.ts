@@ -183,8 +183,6 @@ test("switching on reduced motion stops what is already moving", async ({ page }
 test("if the scripts never arrive, the film falls apart into readable blocks", async ({ page }) => {
   await page.route(SCRIPTS, (route) => route.abort());
   await page.goto("/");
-  const armature = page.locator("[data-armature]");
-  expect((await armature.boundingBox())!.y).toBeGreaterThanOrEqual(page.viewportSize()!.height * 0.95);
   for (const part of ["[data-vision]", "[data-one]", "[data-two]"]) await expect(page.locator(part)).toHaveCSS("opacity", "1", { timeout: 9000 });
   for (const step of await page.locator("[data-step]").all()) await expect(step).toHaveCSS("opacity", "1");
 });
@@ -193,7 +191,7 @@ test("without JavaScript the landscapes show and the services are open", async (
   const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
   await page.goto("http://localhost:3100/");
   for (const video of await page.locator("video").all()) await expect(video).toBeHidden();
-  await expect(page.getByText("We dig into your audience")).toBeVisible();
+  await expect(page.getByText("We launch new brands")).toBeVisible();
 });
 
 test("the nav slides away while scrolling down and comes back on the way up", async ({ page }) => {

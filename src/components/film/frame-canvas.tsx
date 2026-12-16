@@ -86,7 +86,7 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
       current = Math.abs(gap) < 0.5 ? target.current : current + gap * FOLLOW;
       const frame = nearestLoaded(Math.round(current), loaded);
       if (frame === null) return;
-      // Past the opening, a closed stone would cover the landscapes. Better no stone than that.
+      // Past the burst, a whole flower would cover the landscapes. Better no flower than that.
       el.style.opacity = target.current > FRAMES.hole + 15 && nearestLoaded(target.current, loaded)! < FRAMES.hole ? "0" : "";
       for (const [i, bitmap] of bitmaps) {
         if (Math.abs(i - frame) <= WINDOW) continue;

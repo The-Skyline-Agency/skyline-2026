@@ -1,5 +1,5 @@
 /**
- * Frames 79 to 209 follow the scroll. The hole opens from 180 (scripts/film/build-frames.mjs).
+ * Frames 79 to 209 follow the scroll: the flower spins, cracks, bursts from about 180 and burns out (scripts/film/build-frames.mjs).
  * Phones get every second frame, which is still one per 10px or so of scroll.
  */
 export const FRAMES = { introEnd: 79, hole: 180, last: 209, step: { desktop: 1, phone: 2 } };
@@ -12,7 +12,6 @@ export const BEATS = {
   stone: [0, 0.8],
   heroOut: [0.015, 0.33],
   stonesOut: [0, 0.6],
-  spin: [0, 0.7], // review only: the shatter stills follow the scroll, hold, then fade to the landscape
   loopOut: [0.7, 0.85],
   visionIn: [0.17, 0.3],
   visionOut: [0.42, 0.53],

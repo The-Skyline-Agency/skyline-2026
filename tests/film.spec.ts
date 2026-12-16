@@ -73,8 +73,8 @@ test("the capability rows open one at a time, from the keyboard too", async ({ p
   await page.keyboard.press("Enter");
   await expect(rows.nth(1)).toHaveAttribute("aria-expanded", "true");
   await expect(rows.nth(0)).toHaveAttribute("aria-expanded", "false");
-  await expect(list.getByText("Name, positioning, visual identity")).toBeVisible();
-  await expect(list.getByText("We dig into your audience")).toBeHidden();
+  await expect(list.getByText("From simple static sites")).toBeVisible();
+  await expect(list.getByText("We launch new brands")).toBeHidden();
 });
 
 test("both worlds keep their still when video is blocked", async ({ page }) => {

@@ -35,8 +35,8 @@ Google Flow, Nano Banana 3, 0 credits each.
 
 | File in `public/media/` | Prompt, short form |
 |---|---|
-| `world-one.webp` | Misty fern landscape with cables and small aluminium sensor nodes |
-| `world-two.webp` | Hillside with boulders, low shrubs and a cable under a pale sky |
+| `world-one.webp` | First frame of the alien valley loop (see Alien landscapes) |
+| `world-two.webp` | First frame of the desert cable loop (see Alien landscapes) |
 | `footer.webp` | Night macro of moss and ferns with black cables and lime status lights |
 | `armature.webp` | Slim aluminium armature with five glass vessels, each holding a plant wired to a circuit board, on black |
 | `blossom.webp` | Huge glass blossom with circuit veins in its petals, on black |
@@ -78,6 +78,35 @@ Google Flow. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs`.
 
 Flow total so far: 70 credits.
 
+## Crystal flower take, used 2026-12-16
+
+| File in `imgs` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `hero-flow/take-2-continuous.mp4` | `assets/film/flower.mp4`, cut into `public/film/{desktop,phone}/079-209.webp` by `scripts/film/build-frames.mjs` | Omni 1.2 Flash, 8 s 720p, start frame `hero-flow-keys/frame-00-tilted-16x9.jpg` only: the flower spins, cracks, bursts and burns to embers | 24 |
+| `hero-flow/clip-1-turn.mp4`, `clip-2-crack.mp4`, `clip-3-shatter.mp4` | not used | Omni 1.2 Flash, start and end frames: rejected, the flower morphs between two drawings and stops | 72 |
+
+Flow total so far: about 166 credits.
+
+
+## Landscape loops, steadied 2026-12-16
+
+`public/media/world-one.mp4` and `world-two.mp4` come from `assets/film/world-one.mp4` and `world-two.mp4` through `scripts/film/build-media.mjs`, which first runs `scripts/film/stabilize.mjs`: the Flow clips wobbled about half a pixel every frame with no real camera move. The script measures the shift between frames, keeps a smoothed path, moves each frame back onto it and zooms in 2% to hide the edges. Measured wobble: 0.48 px to 0.10 px a frame across, 0.16 px to 0.05 px down.
+
+## Alien landscapes, used 2026-12-16
+
+Google Flow. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs/alien-worlds`. They replace the earlier fern and hillside loops.
+
+| File in `alien-worlds` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `world-one-approved.jpg` | none (start and end frame) | Nano Banana 2.1, text only: night valley of glowing fungi and glass ferns, fiber cables in the moss, particle streams along the ridges | 0 |
+| `world-two-approved.jpg` | none (start and end frame) | Nano Banana 2.1, text only: wide red desert at dusk, thin clear fiber-optic cables with metal connectors running to the dunes, purple and green light, open centre for a later figure (option A) | 0 |
+| `world-one-take.mp4` | `assets/film/world-one.mp4`, built into `public/media/world-one.mp4` and `.webp` | Omni 1.2 Flash, 8 s 720p, start and end frame `world-one-approved.jpg`, locked-off camera, only light and particles move | 24 |
+| `world-two-take.mp4` | `assets/film/world-two.mp4`, built into `public/media/world-two.mp4` and `.webp` | Omni 1.2 Flash, 8 s 720p, start and end frame `world-two-approved.jpg`, locked-off camera, only light, particles and dust move | 24 |
+| `world-two-wide-take.mp4` | replaces `world-two-take.mp4` in `assets/film/world-two.mp4`, built into `public/media/world-two.mp4` and `.webp` | Omni 1.2 Flash, 8 s 720p, start and end frame the wide `world-two-approved.jpg`, locked-off camera | 24 |
+
+Earlier stills in the same folder (`valley`, `highland`, `valley-cables`, `highland-cables`, `mars-*`) were rejected options, 0 credits. Measured wobble after `build-media.mjs`: 0.01 to 0.07 px a frame.
+
+Flow total so far: about 238 credits. The close-up desert take is no longer used.
 
 ## Hero scan ring
 

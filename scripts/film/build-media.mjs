@@ -2,7 +2,10 @@
 //   node scripts/film/build-media.mjs [name ...]
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import sharp from "sharp";
+import { stabilize } from "./stabilize.mjs";
 
 const OUT = "public/media";
 const only = process.argv.slice(2);
@@ -48,10 +51,16 @@ async function cutOut(image, ground, tolerance, glass = 1) {
 /**
  * Fades the last second into the first one, so the loop has no visible seam.
  * A clip made to end on its first frame (`seamless`) only has its ground lifted to the page's forest.
+ * `steady` first takes out the wobble of a camera that should stand still (scripts/film/stabilize.mjs).
  */
-function loop(name, seamless = false) {
-  const source = `assets/film/${name}.mp4`;
+async function loop(name, seamless = false, steady = false) {
+  let source = `assets/film/${name}.mp4`;
   if (!existsSync(source)) return console.log(`${name}: no source yet`);
+  if (steady) {
+    const still = join(tmpdir(), `skyline-${name}-steady.mp4`);
+    await stabilize(source, still);
+    source = still;
+  }
   const filter = seamless
     ? "[0:v]lutrgb=r=val+2:g=val+5:b=val+5,format=yuv420p[v]"
     : "[0:v]split[a][b];[a]trim=1:8,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS[head];[main][head]xfade=fade:duration=1:offset=6,format=yuv420p[v]";
@@ -89,8 +98,8 @@ const jobs = {
   mist: () => webp("mist", sharp("assets/stills/mist.jpg").resize(1600).linear(1.05, -6), 88),
   leaf: () => webp("leaf", sharp("assets/stock/leaf.jpg").resize({ width: 1440, height: 1460, position: "centre" }), 76),
   fields: () => webp("fields", sharp("assets/stock/fields.jpg").resize({ width: 1440, height: 1460, position: "centre" }), 72),
-  "world-one": () => loop("world-one"),
-  "world-two": () => loop("world-two"),
+  "world-one": () => loop("world-one", false, true),
+  "world-two": () => loop("world-two", false, true),
   footer: () => loop("footer"),
   "hero-loop": () => loop("hero-loop", true),
 };

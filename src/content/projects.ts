@@ -20,7 +20,7 @@ export const projects: Project[] = [
     slug: "barker-wellness",
     name: "Barker Wellness",
     title: "A Clean Home for Vegan Wellness",
-    line: "3D, website",
+    line: "3D, design, development, SEO",
     year: 2023,
     href: "https://barkerwellness.com",
     picture: {
@@ -47,7 +47,7 @@ export const projects: Project[] = [
     slug: "think-apollo",
     name: "Think Apollo",
     title: "Higher than you've ever been",
-    line: "3D, photography, social, website",
+    line: "3D, animation, packaging, photoshoot, social, website",
     year: 2020,
     href: "https://thinkapollo.com",
     picture: {
@@ -75,7 +75,7 @@ export const projects: Project[] = [
     slug: "andrew-callaghan",
     name: "Andrew Callaghan",
     title: "Digital journalism experience",
-    line: "Video, website",
+    line: "Design, development, SEO, video",
     year: 2023,
     href: "https://www.andrew-callaghan.com",
     picture: {

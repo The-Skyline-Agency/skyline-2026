@@ -37,10 +37,13 @@ test("about is an ordered list of four", async ({ page }) => {
 });
 
 test.describe("approach", () => {
-  test("is four viewports tall and shows one step at a time", async ({ page }) => {
+  test("is five viewports tall, the last one under the collage, and shows one step at a time", async ({ page }) => {
     await page.goto("/");
     const height = await page.locator("#approach").evaluate((el) => el.getBoundingClientRect().height / innerHeight);
-    expect(height).toBeCloseTo(4, 1);
+    expect(height).toBeCloseTo(5, 1);
+    // The collage slides up over the last step, which holds still, like Services over the film.
+    const overlap = await page.evaluate(() => (document.querySelector("#approach")!.getBoundingClientRect().bottom - document.querySelector("#solves")!.getBoundingClientRect().top) / innerHeight);
+    expect(overlap).toBeCloseTo(1, 1);
     const steps = page.locator("[data-step]");
     await expect(steps).toHaveCount(4);
     for (let active = 0; active < 4; active++) {

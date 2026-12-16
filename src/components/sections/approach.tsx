@@ -41,7 +41,7 @@ export function Approach({ steps, roster, pill, chart }: Props) {
         scrollTrigger: {
           trigger: section.current,
           start: "top top",
-          end: "bottom bottom",
+          end: () => `+=${3 * innerHeight}`, // the fifth viewport holds the last step still while the collage covers it
           scrub: true,
           onUpdate: ({ progress }) => setActive(Math.round(progress * 3)),
         },
@@ -58,7 +58,7 @@ export function Approach({ steps, roster, pill, chart }: Props) {
   useStageAnchor(runs, steps.slice(1).map(({ id }) => id));
 
   return (
-    <section ref={section} id={steps[0].id} data-nav="light" className="relative bg-black text-white film:h-[400svh]">
+    <section ref={section} id={steps[0].id} data-nav="light" className="relative bg-black text-white film:h-[500svh]">
       {runs && steps.slice(1).map(({ id }, i) => <div key={id} id={id} style={{ top: `${(i + 1) * 100}svh` }} className="absolute" />)}
       <div className="film:sticky film:top-0 film:h-svh film:overflow-clip">
         {steps.map((step, i) => {

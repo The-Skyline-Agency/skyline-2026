@@ -13,7 +13,6 @@ import { bringOn, useStageAnchor } from "@/lib/scroll";
 import { useMedia } from "@/lib/use-media";
 import { Accordion } from "./accordion";
 import { FrameCanvas, type FrameCanvasHandle } from "./frame-canvas";
-import { SPIN_FRAMES, SpinSequence } from "./spin-sequence";
 import { Hotspots, type Hotspot } from "./hotspots";
 import { LooseStones } from "./loose-stones";
 import { Preloader } from "./preloader";
@@ -35,7 +34,7 @@ const waiting = "film:opacity-0"; // until the timeline takes over
 /**
  * The opening: a stone that turns and opens as you scroll, then the two landscapes behind it.
  * Beats are stacked blocks by default. With the `film:` variant they share one pinned stage.
- * Back to front: landscapes (z-0), stone (z-10), mist, armature and loose stones (z-20), text (z-30).
+ * Back to front: landscapes (z-0), stone (z-10), mist, loose stones (z-20), text (z-30).
  */
 export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
   const section = useRef<HTMLElement>(null);
@@ -50,8 +49,6 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
     () => {
       if (!runs) return;
       const find = gsap.utils.selector(stage);
-      const spinFrames = find<HTMLElement>("[data-spin-frame]");
-      const spinRoot = find<HTMLElement>("[data-spin]")[0];
       const scan = find<HTMLElement>("[data-scan]")[0];
       const line = gsap.timeline({
         defaults: { ease: "none" },
@@ -63,16 +60,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
           onUpdate: ({ progress }) => {
             const at = progress * SCROLL;
             frames.current?.show(frameAt(at));
-            const spin = Math.min(1, at / BEATS.spin[1]);
-            const shown = spin * (SPIN_FRAMES - 1);
-            const base = Math.floor(shown); // the next frame fades in over a fully shown one, so nothing dims
-            const fade = shown - base;
-            // the angled first frame hands over to the face-on one, so its outline fades rather than drops
-            spinFrames.forEach((frame, i) => (frame.style.opacity = String(i === base ? (i === 0 ? 1 - fade : 1) : i === base + 1 ? fade : 0)));
-            spinRoot?.style.setProperty("--spin", `${spin * 90}deg`);
-            spinRoot?.style.setProperty("--turn", `${40 * (1 - Math.min(1, shown))}deg`); // leaned back as much as the angled frame, then flat
-            if (scan) scan.style.opacity = String(Math.max(0, 1 - spin * 5)); // the ring belongs to the resting hero
-            spinRoot?.style.setProperty("--grow", String(1 + 1.6 * spin ** 2)); // grows slowly, then blows past the screen edges
+            if (scan) scan.style.opacity = String(Math.max(0, 1 - (at / BEATS.stone[1]) * 5)); // the ring belongs to the resting hero
             setNear(at < 0.4 ? 0 : at < 1 ? 1 : at < BEATS.cross[1] ? 2 : 3);
           },
         },
@@ -101,7 +89,6 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       on([1.05, 1.3], find("[data-mist]"), { opacity: 0 }, { opacity: 0.8 });
       on([1.35, 1.7], find("[data-mist]"), { opacity: 0.8 }, { opacity: 0.25 });
 
-      on(BEATS.worldTwoIn, find("[data-armature]"), { yPercent: 105, y: 0 }, { yPercent: 0, y: 0, ease: "power2.out", immediateRender: true });
       on(BEATS.worldTwoIn, find("[data-two]"), { opacity: 0, y: 60 }, { opacity: 1, y: 0 });
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 1.5);
       line.set({}, {}, SCROLL);
@@ -131,22 +118,19 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
               <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
               <img data-testid="poster" src="/film/phone/poster.webp" alt="" fetchPriority="high" className="size-full object-cover group-data-ready/stage:invisible" />
             </picture>
-            {runs && (
-              <FrameCanvas
-                ref={frames}
-                set={set}
-                onDraw={(frame) => {
-                  stage.current!.dataset.frame = String(frame);
-                  stage.current!.dataset.ready = "";
-                }}
-                className="invisible absolute inset-0 size-full" // review only: hides the old flower film
-              />
-            )}
-            {/* Review only: the shatter stills follow the scroll, then fade straight to the first landscape. */}
+            {/* The flower frames follow the scroll, then fade straight to the first landscape. Black in them drops out through screen blending. */}
             {runs && (
               <div data-loop className="absolute inset-0 bg-forest">
-                <SpinSequence className="absolute inset-0" />
-                {/* The scan ring (scripts/film/scan-ring.mjs): rough rings on black, screen-blended over the stills. */}
+                <FrameCanvas
+                  ref={frames}
+                  set={set}
+                  onDraw={(frame) => {
+                    stage.current!.dataset.frame = String(frame);
+                    stage.current!.dataset.ready = "";
+                  }}
+                  className="absolute inset-0 size-full mix-blend-screen"
+                />
+                {/* The scan ring (scripts/film/scan-ring.mjs): rough rings on black, screen-blended over the flower. */}
                 <div data-scan className="absolute inset-0 mix-blend-screen">
                   <LoopVideo src="/media/scan-ring.mp4" poster="/media/scan-ring.jpg" active={near === 0} className="absolute inset-0" />
                 </div>
@@ -214,10 +198,6 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
           <div data-mist aria-hidden className={`absolute inset-0 hidden mix-blend-screen film:z-[2] film:block ${waiting}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
             <img src="/media/mist.webp" alt="" loading="lazy" className="absolute -inset-x-[15%] inset-y-0 h-full w-[130%] max-w-none object-cover [animation:drift_24s_ease-in-out_infinite_alternate]" />
-          </div>
-          <div data-armature className="absolute left-0 right-[-4%] bottom-[-3%] flex h-[78%] justify-end film:z-20 film:[transform:translateY(105%)] md:right-0 md:h-[88%] md:justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
-            <img src="/media/armature.webp" alt="" loading={near ? "eager" : "lazy"} className="h-full w-auto" />
           </div>
           <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:flex-row md:items-end`} onFocus={(event) => runs && bringOn(section.current!, 1.85, event)}>
             <div className="md:flex md:h-full md:max-w-[30rem] md:flex-col md:justify-between">
