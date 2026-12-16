@@ -19,6 +19,8 @@
 
   --ease-text: cubic-bezier(0.38, 0, 0.35, 1);
   --ease-panel: cubic-bezier(0.65, 0, 0.39, 1);
+  --ease-scan: cubic-bezier(0.57, 0, 0.42, 1); /* the hero squares glide */
+  --ease-fill: cubic-bezier(0.73, 0, 0.32, 1); /* the service card fill grows from its arrow */
 }
 
 /*

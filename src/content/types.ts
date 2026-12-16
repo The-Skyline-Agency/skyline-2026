@@ -11,3 +11,5 @@ export type Project = {
   picture: Picture;
   href?: string;
 };
+/** A news post. There is no blog yet: these are stand-ins, so they link nowhere. */
+export type Post = { slug: string; topic: string; date: string; title: string; text: string; picture: Picture };

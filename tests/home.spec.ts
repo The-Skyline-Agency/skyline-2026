@@ -46,7 +46,7 @@ test("reduced motion shows everything at rest", async ({ page }) => {
 test("sections come in order and every link inside the page has a target", async ({ page }) => {
   await page.goto("/");
   const ids = await page.locator("main > section, footer").evaluateAll((all) => all.map((el) => el.id));
-  expect(ids).toEqual(["film", "services", "approach", "solves", "about", "work", "more-work", "contact"]);
+  expect(ids).toEqual(["film", "services", "approach", "solves", "about", "work", "news", "contact"]);
   const missing = await page
     .locator("a[href^='#']")
     .evaluateAll((all) => all.map((a) => a.getAttribute("href")!).filter((href) => !document.getElementById(href.slice(1))));

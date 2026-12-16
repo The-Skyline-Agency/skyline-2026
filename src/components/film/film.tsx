@@ -52,12 +52,13 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
       const find = gsap.utils.selector(stage);
       const spinFrames = find<HTMLElement>("[data-spin-frame]");
       const spinRoot = find<HTMLElement>("[data-spin]")[0];
+      const scan = find<HTMLElement>("[data-scan]")[0];
       const line = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: section.current,
           start: "top top",
-          end: "bottom bottom",
+          end: () => `+=${SCROLL * innerHeight}`, // the last viewport of the section only holds the stage while the next section slides over it
           scrub: true,
           onUpdate: ({ progress }) => {
             const at = progress * SCROLL;
@@ -65,8 +66,13 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
             const spin = Math.min(1, at / BEATS.spin[1]);
             const shown = spin * (SPIN_FRAMES - 1);
             const base = Math.floor(shown); // the next frame fades in over a fully shown one, so nothing dims
-            spinFrames.forEach((frame, i) => (frame.style.opacity = String(i === base ? 1 : i === base + 1 ? shown - base : 0)));
+            const fade = shown - base;
+            // the angled first frame hands over to the face-on one, so its outline fades rather than drops
+            spinFrames.forEach((frame, i) => (frame.style.opacity = String(i === base ? (i === 0 ? 1 - fade : 1) : i === base + 1 ? fade : 0)));
             spinRoot?.style.setProperty("--spin", `${spin * 90}deg`);
+            spinRoot?.style.setProperty("--turn", `${40 * (1 - Math.min(1, shown))}deg`); // leaned back as much as the angled frame, then flat
+            if (scan) scan.style.opacity = String(Math.max(0, 1 - spin * 5)); // the ring belongs to the resting hero
+            spinRoot?.style.setProperty("--grow", String(1 + 1.6 * spin ** 2)); // grows slowly, then blows past the screen edges
             setNear(at < 0.4 ? 0 : at < 1 ? 1 : at < BEATS.cross[1] ? 2 : 3);
           },
         },
@@ -114,7 +120,7 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
   const landscape = near === 0 ? "film:invisible" : ""; // or it would show through while the stone fades up
 
   return (
-    <section ref={section} id="film" data-nav="light" className="relative bg-forest text-white film:h-[320svh]">
+    <section ref={section} id="film" data-nav="light" className="relative bg-forest text-white film:h-[420svh]">
       <Preloader waitFor="[data-testid=poster]" />
       {runs && <div id="capabilities" className="absolute top-[180svh]" />}
       <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-svh film:overflow-clip">
@@ -140,6 +146,10 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
             {runs && (
               <div data-loop className="absolute inset-0 bg-forest">
                 <SpinSequence className="absolute inset-0" />
+                {/* The scan ring (scripts/film/scan-ring.mjs): rough rings on black, screen-blended over the stills. */}
+                <div data-scan className="absolute inset-0 mix-blend-screen">
+                  <LoopVideo src="/media/scan-ring.mp4" poster="/media/scan-ring.jpg" active={near === 0} className="absolute inset-0" />
+                </div>
               </div>
             )}
           </div>

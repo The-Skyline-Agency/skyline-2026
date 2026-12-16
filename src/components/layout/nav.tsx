@@ -9,15 +9,17 @@ import { MobileMenu } from "./mobile-menu";
 
 type Props = { items: NavItem[]; talk: Action };
 
-const falloff = "pointer-events-none fixed inset-x-0 top-0 z-40 h-28 bg-linear-to-b via-55% to-transparent transition-opacity duration-300";
-
-/** Fixed bar. Its text is light or dark to suit what is under it (`data-nav`), with a falloff behind it. */
+/** Fixed bar with no ground of its own. Its text is light or dark to suit what is under it (`data-nav`); it slides away while the page scrolls down and back on the way up. */
 export function Nav({ items, talk }: Props) {
   const bar = useRef<HTMLElement>(null);
   const [tone, setTone] = useState<"light" | "dark">("light");
+  const [away, setAway] = useState(false);
 
   useEffect(() => {
+    let last = scrollY;
     const read = () => {
+      setAway(scrollY > last && scrollY > 10);
+      last = scrollY;
       const middle = bar.current!.offsetHeight / 2;
       const under = [...document.querySelectorAll<HTMLElement>("[data-nav]")].find((section) => {
         const { top, bottom } = section.getBoundingClientRect();
@@ -36,12 +38,9 @@ export function Nav({ items, talk }: Props) {
 
   return (
     <>
-      {/* Keeps the bar readable when a picture or headline passes under it, and cannot be seen over plain grounds: it only ever darkens, or only ever lightens. */}
-      <div aria-hidden className={`${falloff} from-forest/75 via-forest/70 mix-blend-darken ${tone === "light" ? "" : "opacity-0"}`} />
-      <div aria-hidden className={`${falloff} from-paper/80 via-paper/75 mix-blend-lighten ${tone === "dark" ? "" : "opacity-0"}`} />
       <header
         ref={bar}
-        className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-colors duration-300 ${tone === "light" ? "text-white" : "text-forest"}`}
+        className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-[color,translate] duration-300 ease-out focus-within:translate-y-0 motion-reduce:translate-y-0 ${away ? "-translate-y-[74px]" : ""} ${tone === "light" ? "text-white" : "text-forest"}`}
       >
         <a href="#main" className="text-label sr-only rounded-[4px] bg-lime px-3 py-2 text-forest focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
           Skip to content

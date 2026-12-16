@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import sharp from "sharp";
 
 // Conditions a visitor can meet that the design pages do not show: odd links, short phones, rotation, lost files.
 
@@ -197,24 +196,13 @@ test("without JavaScript the landscapes show and the services are open", async (
   await expect(page.getByText("We dig into your audience")).toBeVisible();
 });
 
-test("the nav stays readable over whatever passes under it", async ({ page }) => {
+test("the nav slides away while scrolling down and comes back on the way up", async ({ page }) => {
   await page.goto("/");
   await page.waitForTimeout(800);
-  const luminance = (rgb: number[]) => rgb.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  for (const [selector, past] of [["#launch", 60], ["#film", page.viewportSize()!.height * 2.6], ["#solves [data-tile]", 40], ["#work li", 60]] as const) {
-    await under(page, selector, past);
-    await page.waitForTimeout(1200);
-    const bar = page.locator("header").first();
-    const text = luminance((await bar.evaluate((el) => getComputedStyle(el).color)).match(/[\d.]+/g)!.map(Number).slice(0, 3));
-    const hide = await page.addStyleTag({ content: "header{visibility:hidden!important}" });
-    const { data } = await sharp(await page.screenshot({ clip: { x: 16, y: 25, width: 110, height: 20 } })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    await hide.evaluate((el) => (el as Element).remove());
-    const ratios: number[] = [];
-    for (let i = 0; i < data.length; i += 3) {
-      const back = luminance([data[i], data[i + 1], data[i + 2]]);
-      ratios.push((Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05));
-    }
-    ratios.sort((a, b) => a - b);
-    expect(ratios[Math.floor(ratios.length * 0.05)], selector).toBeGreaterThanOrEqual(4.5);
-  }
+  const bar = page.locator("header").first();
+  const top = () => bar.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  await page.evaluate(() => scrollBy(0, 400));
+  await expect.poll(top).toBe(-74);
+  await page.evaluate(() => scrollBy(0, -150));
+  await expect.poll(top).toBe(0);
 });

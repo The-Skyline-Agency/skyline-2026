@@ -78,3 +78,17 @@ Google Flow. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs`.
 
 Flow total so far: 70 credits.
 
+
+## Hero scan ring
+
+`public/media/scan-ring.mp4` is rendered by `scripts/film/scan-ring.mjs` (procedural, no source footage): two rough yellow-lime rings on black, 7 s loop at 30 fps, 1280 x 720. The page screen-blends it over the hero. `public/media/scan-ring.jpg` is its black poster.
+
+## News stand-ins
+
+The three News posts are placeholders until the blog exists. Their pictures are 4:3 crops (1200 x 900) of the generated images above:
+
+| File | Original |
+|---|---|
+| `public/news/design.jpg` | `Glass_jellyfish_..._8a899ae7` |
+| `public/news/ai.jpg` | `Synthetic_organism_with_glowing_..._0bb6a0ef` |
+| `public/news/development.jpg` | `Misty_valley_..._2b87a65a` |

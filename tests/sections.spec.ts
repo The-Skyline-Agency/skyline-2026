@@ -13,21 +13,21 @@ test.describe("services", () => {
     for (const card of await cards.all()) await expect(card).toHaveAttribute("href", "#capabilities");
   });
 
-  test("a card turns lime on hover and on keyboard focus", async ({ page, isMobile }) => {
+  test("a lime circle grows from the arrow to fill a card on hover and on keyboard focus", async ({ page, isMobile }) => {
     await page.goto("/");
     const cards = page.locator("#services a");
     await cards.first().scrollIntoViewIfNeeded();
-    await expect(cards.first()).toHaveCSS("background-color", LIME);
-    const photo = (i: number) => cards.nth(i).locator("img");
-    await expect(photo(0)).toHaveCSS("opacity", "1");
+    const fill = (i: number) => cards.nth(i).locator("[data-fill]");
+    await expect(fill(0)).toHaveCSS("background-color", LIME);
+    await expect(fill(0)).toHaveCSS("clip-path", /^circle\(0px at/);
     if (!isMobile) {
       await cards.first().hover();
-      await expect(photo(0)).toHaveCSS("opacity", "0");
+      await expect(fill(0)).toHaveCSS("clip-path", /^circle\(150% at/);
     }
     await cards.first().focus();
     await page.keyboard.press("Tab");
     await expect(cards.nth(1)).toBeFocused();
-    await expect(photo(1)).toHaveCSS("opacity", "0");
+    await expect(fill(1)).toHaveCSS("clip-path", /^circle\(150% at/);
   });
 });
 
@@ -117,8 +117,8 @@ test.describe("work", () => {
 
   test("projects open the live site in a new tab, except the one without an address", async ({ page }) => {
     await page.goto("/");
-    const links = page.locator("#work a, #more-work a");
-    await expect(links).toHaveCount(5);
+    const links = page.locator("#work a");
+    await expect(links).toHaveCount(2); // the case studies only: the old More work grid is now News
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", /noopener/);

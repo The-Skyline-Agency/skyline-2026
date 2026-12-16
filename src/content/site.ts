@@ -32,7 +32,7 @@ export const nav: NavItem[] = [
     href: "#work",
     children: [
       { label: "Case studies", href: "#work" },
-      { label: "More work", href: "#more-work" },
+      { label: "News", href: "#news" },
     ],
   },
 ];

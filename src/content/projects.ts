@@ -1,6 +1,6 @@
 import type { Project } from "./types.ts";
 
-/** The first three are the case study slider, the rest the More work grid. */
+/** The first three are the case study slider. */
 export const projects: Project[] = [
   {
     slug: "airly",
@@ -88,4 +88,3 @@ export const projects: Project[] = [
 ];
 
 export const caseStudyProjects = projects.slice(0, 3);
-export const moreWorkProjects = projects.slice(3);

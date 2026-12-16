@@ -4,7 +4,7 @@
  */
 export const FRAMES = { introEnd: 79, hole: 180, last: 209, step: { desktop: 1, phone: 2 } };
 
-/** Height of the film section in viewports. Its stage is sticky. */
+/** Viewports the film timeline runs over. The section is one viewport taller: its sticky stage holds while the next section slides over it. */
 export const FILM_HEIGHT = 3.2;
 
 /** [start, end] of each beat, in viewports scrolled. */
@@ -12,8 +12,8 @@ export const BEATS = {
   stone: [0, 0.8],
   heroOut: [0.015, 0.33],
   stonesOut: [0, 0.6],
-  spin: [0, 0.5], // review only: the shatter stills follow the scroll, hold, then fade to the landscape
-  loopOut: [0.6, 0.8],
+  spin: [0, 0.7], // review only: the shatter stills follow the scroll, hold, then fade to the landscape
+  loopOut: [0.7, 0.85],
   visionIn: [0.17, 0.3],
   visionOut: [0.42, 0.53],
   worldOneIn: [0.74, 0.9],

@@ -1,4 +1,5 @@
 import { talk } from "./site.ts";
+import type { Post } from "./types.ts";
 
 // confirm before launch: "30+", "10+ years" and "3X" below come from the capabilities decks.
 // If a figure falls, its slot shows a service name instead.
@@ -11,11 +12,11 @@ export const hero = {
   lead: "A full-service agency in Dallas, TX. Strategy, branding, websites and media production, grown by one team.",
   cue: "Scroll to discover",
   action: talk,
-  /** Labels for the squares that wander over the hero object. A square without a chip is a bare frame. */
+  /** Labels for the squares that scan the hero object: the first two carry a readout beside them, the third a chip only. */
   trackers: [
     { chip: "Specimen 01", readout: ["Dallas, TX", "32.7767 N, 96.7970 W"] },
     { chip: "Strategy", readout: ["Research, positioning,", "naming, voice"] },
-    {},
+    { chip: "Specimen 02" },
   ],
 };
 
@@ -124,7 +125,37 @@ export const caseStudies = {
   title: "See how we've helped brands find their look, launch and keep growing.",
 };
 
-export const moreWork = { tag: "More work", title: "More From the Growth Facility" };
+/** Stand-in posts until the blog exists: the titles, dates and texts are placeholders. */
+export const news: { tag: string; title: string; posts: Post[] } = {
+  tag: "News",
+  title: "Notes From the Growth Facility",
+  posts: [
+    {
+      slug: "system-before-logo",
+      topic: "Design",
+      date: "2026-12-02",
+      title: "Why Your Brand Needs a System Before It Needs a Logo",
+      text: "A logo is one decision. A system is the thousand that follow it: type, colour, spacing, voice. We start there, so the mark has somewhere to live.",
+      picture: { src: "/news/design.jpg", alt: "A glass jellyfish with a glowing core and a fern inside, on black", width: 1200, height: 900 },
+    },
+    {
+      slug: "ai-in-the-studio",
+      topic: "AI",
+      date: "2026-11-18",
+      title: "What AI Changed in Our Studio, and What It Didn't",
+      text: "Image models cut a week of moodboards to an afternoon. They did not replace the brief, the taste, or the person who says no. Here is how we use them.",
+      picture: { src: "/news/ai.jpg", alt: "Layers of iridescent glass with neon edges around a glowing core", width: 1200, height: 900 },
+    },
+    {
+      slug: "fast-sites-win",
+      topic: "Development",
+      date: "2026-10-27",
+      title: "Fast Sites Win: Building for Core Web Vitals From Day One",
+      text: "Speed is a design decision. We set a weight budget before the first mockup and test every page on a mid-range phone before it ships.",
+      picture: { src: "/news/development.jpg", alt: "A fern valley at dusk with glowing glass flowers", width: 1200, height: 900 },
+    },
+  ],
+};
 
 export const cta = {
   title: "Turn Your Brand Into Something That Grows",
