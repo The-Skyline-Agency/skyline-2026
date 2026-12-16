@@ -13,6 +13,7 @@ import { bringOn, useStageAnchor } from "@/lib/scroll";
 import { useMedia } from "@/lib/use-media";
 import { Accordion } from "./accordion";
 import { FrameCanvas, type FrameCanvasHandle } from "./frame-canvas";
+import { SPIN_FRAMES, SpinSequence } from "./spin-sequence";
 import { Hotspots, type Hotspot } from "./hotspots";
 import { LooseStones } from "./loose-stones";
 import { Preloader } from "./preloader";
@@ -49,6 +50,8 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
     () => {
       if (!runs) return;
       const find = gsap.utils.selector(stage);
+      const spinFrames = find<HTMLElement>("[data-spin-frame]");
+      const spinRoot = find<HTMLElement>("[data-spin]")[0];
       const line = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
@@ -59,6 +62,11 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
           onUpdate: ({ progress }) => {
             const at = progress * SCROLL;
             frames.current?.show(frameAt(at));
+            const spin = Math.min(1, at / BEATS.spin[1]);
+            const shown = spin * (SPIN_FRAMES - 1);
+            const base = Math.floor(shown); // the next frame fades in over a fully shown one, so nothing dims
+            spinFrames.forEach((frame, i) => (frame.style.opacity = String(i === base ? 1 : i === base + 1 ? shown - base : 0)));
+            spinRoot?.style.setProperty("--spin", `${spin * 90}deg`);
             setNear(at < 0.4 ? 0 : at < 1 ? 1 : at < BEATS.cross[1] ? 2 : 3);
           },
         },
@@ -125,13 +133,13 @@ export function Film({ hero, vision, worldOne, worldTwo, chart }: Props) {
                   stage.current!.dataset.frame = String(frame);
                   stage.current!.dataset.ready = "";
                 }}
-                className="absolute inset-0 size-full"
+                className="invisible absolute inset-0 size-full" // review only: hides the old flower film
               />
             )}
-            {/* At rest the flower pulses on a loop that starts and ends on the still; the first scroll hands over to the frames. */}
-            {runs && wide && (
-              <div data-loop className="absolute inset-0">
-                <LoopVideo src="/media/hero-loop.mp4" poster="/film/desktop/poster.webp" active={near === 0} className="absolute inset-0" />
+            {/* Review only: the shatter stills follow the scroll, then fade straight to the first landscape. */}
+            {runs && (
+              <div data-loop className="absolute inset-0 bg-forest">
+                <SpinSequence className="absolute inset-0" />
               </div>
             )}
           </div>

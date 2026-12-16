@@ -12,7 +12,8 @@ export const BEATS = {
   stone: [0, 0.8],
   heroOut: [0.015, 0.33],
   stonesOut: [0, 0.6],
-  loopOut: [0, 0.025],
+  spin: [0, 0.5], // review only: the shatter stills follow the scroll, hold, then fade to the landscape
+  loopOut: [0.6, 0.8],
   visionIn: [0.17, 0.3],
   visionOut: [0.42, 0.53],
   worldOneIn: [0.74, 0.9],
