@@ -449,9 +449,13 @@ function Nova({
     const s = tricks.current;
 
     // Canvas geometry: px of the canvas and world units per px at z = 0.
+    // Its layout size: a CSS scale on a parent (the film shrinks him into the porthole) only changes how it shows.
     const rect = state.gl.domElement.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
+    const w = state.size.width;
+    const h = state.size.height;
+    const zoom = rect.width / w || 1;
+    const toX = (x: number) => (x - rect.left) / zoom; // screen px to canvas px
+    const toY = (y: number) => (y - rect.top) / zoom;
     const viewport = state.viewport.getCurrentViewport(state.camera, [0, 0, 0]);
     const unit = viewport.height / h;
     const novaH = height;
@@ -626,8 +630,8 @@ function Nova({
     if (e.active && e.timeline) e.timeline.time(e.timeline.time() + dt);
 
     // Pointer in canvas space.
-    const px = pointer.x - rect.left;
-    const py = pointer.y - rect.top;
+    const px = toX(pointer.x);
+    const py = toY(pointer.y);
     const pointerInside = px >= 0 && px <= w && py >= 0 && py <= h;
     // Watching: his head and body turn to the pointer. Following: he also moves
     // toward it, only while he floats around the banner.
@@ -657,12 +661,12 @@ function Nova({
     if (following && pointer.interactive) {
       // Step aside so the link or button under the pointer stays clear.
       const r = pointer.interactive.getBoundingClientRect();
-      const roomRight = w - (r.right - rect.left);
+      const roomRight = w - toX(r.right);
       const sideX =
         roomRight > novaW * 1.4
-          ? r.right - rect.left + novaW * 0.75
-          : r.left - rect.left - novaW * 0.75;
-      m.target.set(sideX, r.top - rect.top + r.height / 2);
+          ? toX(r.right) + novaW * 0.75
+          : toX(r.left) - novaW * 0.75;
+      m.target.set(sideX, toY(r.top + r.height / 2));
     } else if (following) {
       // Hover beside the pointer, never on it.
       const dx = m.position.x - px;
@@ -706,10 +710,10 @@ function Nova({
     const padX = novaW * 0.6;
     const padY = novaH * 0.55;
     for (const r of obstacles.current.rects) {
-      const left = r.left - rect.left - padX;
-      const right = r.right - rect.left + padX;
-      const top = r.top - rect.top - padY;
-      const bottom = r.bottom - rect.top + padY;
+      const left = toX(r.left) - padX;
+      const right = toX(r.right) + padX;
+      const top = toY(r.top) - padY;
+      const bottom = toY(r.bottom) + padY;
       const { x, y } = m.target;
       if (x <= left || x >= right || y <= top || y >= bottom) continue;
       const exits = [x - left, right - x, y - top, bottom - y];
@@ -1407,6 +1411,7 @@ export default function NovaStage(props: NovaStageProps) {
         }
         frameloop={active && !props.paused ? "always" : "never"}
         dpr={[1, 2]}
+        resize={{ offsetSize: true }} // its layout size, not the scaled one
         gl={{ antialias: true, alpha: true, toneMappingExposure: 1.05 }}
         camera={{
           fov: CAMERA_FOV,

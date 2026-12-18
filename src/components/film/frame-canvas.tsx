@@ -22,7 +22,7 @@ type Props = {
 /** Plays the numbered frames of one set. Shows the closest frame it has while the rest download. */
 export function FrameCanvas({ ref, set, onDraw, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const target = useRef(FRAMES.introEnd);
+  const target = useRef(FRAMES.first);
   const draw = useRef(onDraw);
 
   useImperativeHandle(ref, () => ({ show: (frame) => void (target.current = frame) }), []);
@@ -41,7 +41,7 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
     let drawn = -1;
 
     const tries = new Map<number, number>();
-    const queue = loadOrder(FRAMES.introEnd, FRAMES.last, FRAMES.step[set]);
+    const queue = loadOrder(FRAMES.first, FRAMES.last, FRAMES.step[set]);
     const download = async () => {
       for (let i = queue.shift(); i !== undefined && !stop.signal.aborted; i = queue.shift()) {
         try {
@@ -86,7 +86,7 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
       current = Math.abs(gap) < 0.5 ? target.current : current + gap * FOLLOW;
       const frame = nearestLoaded(Math.round(current), loaded);
       if (frame === null) return;
-      // Past the burst, a whole flower would cover the landscapes. Better no flower than that.
+      // Out past the porthole, a whole station frame would cover the stars and Nova. Better no frame than that.
       el.style.opacity = target.current > FRAMES.hole + 15 && nearestLoaded(target.current, loaded)! < FRAMES.hole ? "0" : "";
       for (const [i, bitmap] of bitmaps) {
         if (Math.abs(i - frame) <= WINDOW) continue;

@@ -1,104 +1,109 @@
-// Turns the hero clip into the numbered frames the page scrubs through on its canvas.
+// Turns the hero fly-through into the numbered frames the page scrubs through on its canvas.
 //   node scripts/film/build-frames.mjs [desktop | phone]
-// Needs ffmpeg and assets/film/flower.mp4 (one continuous Flow take: the flower spins, cracks, bursts, burns out).
-// Writes public/film/{desktop,phone}/079.webp to 209.webp. The posters are left alone.
-// The clip is screened onto the page's night ground and baked in, so the frames are opaque. After the burst a
-// ragged hole (Alethia's disintegrating rock) eats the debris and the ground from the middle out, and the stars
-// behind the canvas show through. Changing `night` in globals.css means changing NIGHT here and rebuilding.
+// Needs ffmpeg, assets/film/flythrough.mov (the Seedance take, HD finish) and assets/film/flythrough-bridge.mov
+// (the regenerated hatch move). See docs/storyboard/flythrough-script.md.
+// Writes public/film/{desktop,phone}/001.webp to 243.webp and both poster.webp (frame 001).
+// The take ends by flying out through a porthole whose glass is dark, then chroma green with tracking crosses.
+// That glass is cut out of the alpha from frame 161, where it first shows past a cup (hatch.mjs, while things still
+// pass in front of it), so the stars and Nova behind the canvas show through it. The last frame is empty.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { hatchAlphas } from "./hatch.mjs";
 
-const FIRST = 79;
-const LAST = 209;
-const SKIP = 1.5; // seconds: the take barely turns before this
-const NIGHT = [13, 14, 19]; // --color-night, #0d0e13
-const HOLE = [165, 198]; // frames: opens after the burst, gone by the time the first slide's words come in
+const FPS = 12; // frame i shows the take at (i - 1) / 12 s
+const LAST = 243; // 20.17 s: the porthole ring has left the picture by 20.02 s, so this one is empty. Odd, so phones get it too
+const CROSSES = [17.5, 17.75]; // seconds: the tracking crosses on the dark pane are painted out over these, once the props in front of it have passed
+const GLASS = [17.75, 18.25]; // seconds: then the pane fades out
 const SETS = {
   desktop: { step: 1, budget: 20e6 },
-  phone: { step: 2, budget: 8e6 }, // the middle square of the frame, on a tall black ground
+  phone: { step: 2, budget: 8e6 }, // the middle 9:16 of the frame
 };
 
 const work = join(tmpdir(), `skyline-film-${process.pid}`);
 mkdirSync(work, { recursive: true });
-// Lifts the clip's grey black to true black, or the screen blend would wash the forest.
-execFileSync("ffmpeg", ["-v", "error", "-ss", String(SKIP), "-i", "assets/film/flower.mp4", "-vf", "colorlevels=rimin=0.05:gimin=0.05:bimin=0.05", join(work, "%04d.png")]);
+// The splice: the take to 8 s, the bridge's 119 frames down the hatch, then the take from 11 s (22 s in all).
+execFileSync("ffmpeg", [
+  "-v", "error", "-i", "assets/film/flythrough.mov", "-i", "assets/film/flythrough-bridge.mov",
+  "-filter_complex",
+  `[0:v]split[a][b];[a]trim=end=8,setpts=PTS-STARTPTS[A];[1:v]trim=start_frame=1:end_frame=120,setpts=PTS-STARTPTS[M];[b]trim=start=11,setpts=PTS-STARTPTS[B];[A][M][B]concat=n=3:v=1:a=0,fps=${FPS},format=rgb24`,
+  "-frames:v", String(LAST - 1), join(work, "%03d.png"),
+]);
 const clip = readdirSync(work).sort().map((f) => join(work, f));
-const source = (frame) => clip[Math.round(((frame - FIRST) / (LAST - FIRST)) * (clip.length - 1))];
+const hatch = await hatchAlphas((frame) => sharp(clip[frame - 1]).raw().toBuffer());
 
-// Phones: darkens the square's top and bottom edges, so shards do not stop at a hard line.
-const fade = (size) =>
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><rect width="${size}" height="${size}" fill="url(#g)"/></svg>`,
-  );
+/** Glass: the dark pane, or the chroma green that replaces it. */
+const isGlass = (r, g, b) => Math.max(r, g, b) < 75 || g - Math.max(r, b) > 60;
+
+/** How far glass runs from the middle along one direction, allowing a few stray pixels (the crosses). */
+function reach(data, W, H, dx, dy) {
+  let x = W / 2, y = H / 2, k = 0, last = 0, miss = 0;
+  for (; x >= 0 && x < W && y >= 0 && y < H; x += dx, y += dy, k++) {
+    const i = (y * W + x) * 3;
+    if (isGlass(data[i], data[i + 1], data[i + 2])) {
+      last = k;
+      miss = 0;
+    } else if (++miss > 6) break;
+  }
+  return last;
+}
+
+/** The frame with the porthole glass cut out of its alpha, as raw RGBA. */
+async function keyed(frame) {
+  const W = 1920, H = 1080;
+  const out = Buffer.alloc(W * H * 4);
+  if (frame === LAST) return out; // empty: the stars and Nova, nothing else
+  const { data } = await sharp(clip[frame - 1]).raw().toBuffer({ resolveWithObject: true });
+  const t = (frame - 1) / FPS;
+  const ramp = ([from, to]) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+  const paint = ramp(CROSSES), fade = ramp(GLASS);
+  // The porthole grows from the middle: measured on each frame, slightly inside the pane so the rim keeps its seal.
+  const left = reach(data, W, H, -1, 0), right = reach(data, W, H, 1, 0);
+  const cx = W / 2 + (right - left) / 2, cy = H / 2, r = ((left + right) / 2) * 0.92;
+  for (let i = 0; i < W * H; i++) {
+    let red = data[i * 3], green = data[i * 3 + 1], blue = data[i * 3 + 2], alpha = 255;
+    if (paint > 0) {
+      const d = Math.hypot((i % W) - cx, Math.floor(i / W) - cy) / r;
+      if (d < 1) {
+        // Anything lighter than the pane inside it is a cross: dim it down to the pane.
+        red -= Math.round(paint * Math.max(0, red - 24));
+        green -= Math.round(paint * Math.max(0, green - 24));
+        blue -= Math.round(paint * Math.max(0, blue - 24));
+      }
+      if (d < 1 && fade > 0) alpha = Math.round(255 * (1 - fade * Math.min(1, (1 - d) / 0.03))); // a 3% soft edge
+      // Near the glass, key out the green that spills onto the rim and take the green cast off what stays.
+      // Past 19.5 s the rim fills the corners and nothing green is left in the scene but spill.
+      if (fade > 0 && (d < 1.3 || t > 19.5)) {
+        const spill = green - Math.max(red, blue);
+        alpha = Math.min(alpha, Math.max(0, 255 - (spill - 28) * 9));
+        green = Math.min(green, Math.max(red, blue));
+      }
+    }
+    out[i * 4] = red;
+    out[i * 4 + 1] = green;
+    out[i * 4 + 2] = blue;
+    out[i * 4 + 3] = Math.min(alpha, hatch.get(frame)?.[i] ?? 255);
+  }
+  return out;
+}
 
 async function picture(name, frame) {
-  const image = sharp(source(frame));
-  if (name === "desktop") return image;
-  const { width, height } = await image.metadata();
-  const square = await image.extract({ left: (width - height) / 2, top: 0, width: height, height }).composite([{ input: fade(height), blend: "multiply" }]).toBuffer();
-  const pad = Math.round((height * 16) / 9 - height) / 2; // a 9:16 frame around the square
-  return sharp(square).extend({ top: pad, bottom: pad, background: "#000" });
-}
-
-// Seeded, so every build cuts the same hole and it only ever grows as the frames scrub.
-let seed = 11;
-const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-
-/** Smooth 2D value noise in [0, 1] from a random grid, `cell` px apart (as in scan-ring.mjs). */
-function valueNoise(W, H, cell) {
-  const gw = Math.ceil(W / cell) + 2, gh = Math.ceil(H / cell) + 2;
-  const grid = Float32Array.from({ length: gw * gh }, rand);
-  const field = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) {
-    const gy = y / cell, y0 = Math.floor(gy), fy = gy - y0, sy = fy * fy * (3 - 2 * fy);
-    for (let x = 0; x < W; x++) {
-      const gx = x / cell, x0 = Math.floor(gx), fx = gx - x0, sx = fx * fx * (3 - 2 * fx);
-      const a = grid[y0 * gw + x0], b = grid[y0 * gw + x0 + 1], c = grid[(y0 + 1) * gw + x0], d = grid[(y0 + 1) * gw + x0 + 1];
-      field[y * W + x] = a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
-    }
-  }
-  return field;
-}
-
-/** Where the hole reaches each pixel: distance from the middle (1 at the corners), dented and frayed by noise. */
-function ragged(W, H) {
-  const wobble = valueNoise(W, H, 260), clump = valueNoise(W, H, 60), fray = valueNoise(W, H, 14), speck = valueNoise(W, H, 4);
-  const half = Math.hypot(W / 2, H / 2);
-  return Float32Array.from({ length: W * H }, (_, i) => {
-    const x = i % W, y = Math.floor(i / W);
-    return (Math.hypot(x - W / 2, y - H / 2) / half) * (1 + (wobble[i] - 0.5) * 0.45) + (clump[i] - 0.5) * 0.16 + (fray[i] - 0.5) * 0.07 + (speck[i] - 0.5) * 0.05;
-  });
-}
-const fields = {};
-
-/** The clip screened onto night, with the hole for this frame cut into its alpha. */
-async function cut(image, frame) {
-  const { data, info } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const { width: W, height: H } = info;
-  const reach = (fields[`${W}x${H}`] ??= ragged(W, H));
-  const t = Math.min(1, Math.max(0, (frame - HOLE[0]) / (HOLE[1] - HOLE[0])));
-  const radius = 1.45 * t ** 1.3; // 1.45 clears the corners whatever the noise
-  const out = Buffer.alloc(W * H * 4);
-  for (let i = 0; i < W * H; i++) {
-    for (let k = 0; k < 3; k++) out[i * 4 + k] = 255 - Math.round(((255 - data[i * 3 + k]) * (255 - NIGHT[k])) / 255);
-    out[i * 4 + 3] = t === 0 ? 255 : Math.round(255 * Math.min(1, Math.max(0, (reach[i] - radius) / 0.012)));
-  }
-  return sharp(out, { raw: { width: W, height: H, channels: 4 } });
+  const image = sharp(await keyed(frame), { raw: { width: 1920, height: 1080, channels: 4 } });
+  return name === "desktop" ? image : image.extract({ left: 656, top: 0, width: 608, height: 1080 });
 }
 
 async function build(name, quality) {
   const dir = `public/film/${name}`;
   for (const f of readdirSync(dir)) if (/^\d{3}\.webp$/.test(f)) rmSync(join(dir, f));
   let size = 0;
-  for (let frame = FIRST; frame <= LAST; frame += SETS[name].step) {
+  for (let frame = 1; frame <= LAST; frame += SETS[name].step) {
     const file = join(dir, `${String(frame).padStart(3, "0")}.webp`);
-    const pixels = await (await picture(name, frame)).toBuffer(); // settle the crop and padding first
-    await (await cut(sharp(pixels), frame)).webp({ quality, alphaQuality: 100, effort: 5 }).toFile(file);
+    await (await picture(name, frame)).webp({ quality, alphaQuality: 100, effort: 5 }).toFile(file);
     size += statSync(file).size;
   }
+  await (await picture(name, 1)).webp({ quality }).toFile(join(dir, "poster.webp"));
   return size;
 }
 

@@ -24,7 +24,7 @@ test.describe("phones of every height", () => {
     test(`all five services fit, and the cards stay off the headline, at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
-      await goTo(page, 2);
+      await goTo(page, 4.25);
       const rows = page.getByTestId("capabilities-list").getByRole("button");
       await rows.first().click();
       await page.waitForTimeout(600);
@@ -102,12 +102,12 @@ test("the stone is still there after rotation and after motion is switched off",
 });
 
 test("the landscapes are not covered when the frames that open the stone never arrive", async ({ page }) => {
-  await page.route(NUMBERED, (route) => (/(079|095|111|127|143|159)\.webp/.test(route.request().url()) ? route.continue() : route.abort()));
+  await page.route(NUMBERED, (route) => (/(001|017|033|049|065|081)\.webp/.test(route.request().url()) ? route.continue() : route.abort()));
   await page.goto("/");
   await goTo(page, 0.3);
   await expect(page.getByTestId("stage")).toHaveAttribute("data-frame", /\d/);
   await expect(page.getByTestId("frames")).toHaveCSS("opacity", "1");
-  await goTo(page, 1);
+  await goTo(page, 2.5);
   await expect(page.getByTestId("frames")).toHaveCSS("opacity", "0");
 });
 
@@ -117,8 +117,8 @@ test("frames lost to a dropped connection are fetched again", async ({ page }) =
   await page.goto("/");
   await page.waitForTimeout(800);
   down = false;
-  await goTo(page, 1);
-  await expect(page.getByTestId("stage")).toHaveAttribute("data-frame", "209", { timeout: 8000 });
+  await goTo(page, 2.5);
+  await expect(page.getByTestId("stage")).toHaveAttribute("data-frame", "243", { timeout: 8000 });
 });
 
 test("a quick resize never leaves the cover or a hidden stone behind", async ({ page }) => {
@@ -140,7 +140,7 @@ test("the ripple loop never covers the film after the window widens", async ({ p
   await expect(page.getByTestId("preloader")).toBeHidden();
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator("[data-loop]")).toHaveCount(1);
-  await goTo(page, 1);
+  await goTo(page, 2.6);
   await expect(page.locator("[data-loop]")).toHaveCSS("opacity", "0");
 });
 
@@ -169,10 +169,10 @@ test("every approach step can be reached by Tab and is there for screen readers"
 
 test("switching on reduced motion stops what is already moving", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 0.1);
   const playing = () => page.locator("video").evaluateAll((all) => all.filter((v) => !(v as HTMLVideoElement).paused).length);
+  await under(page, "#contact"); // the hero has no video now; the footer loop does
   await expect.poll(playing).toBeGreaterThan(0);
-  await goTo(page, 1);
+  await goTo(page, 3.25);
   const stars = page.getByTestId("starfield");
   const picture = () => stars.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const moving = await picture();

@@ -19,7 +19,7 @@ function missingSupport(): string | null {
 }
 
 type Props = {
-  /** Whether his part of the page is up: the scene loads the first time and draws only while it is on screen */
+  /** Whether his part of the page is up: the scene loads with the page and draws only while this is true and he is on screen */
   active: boolean;
   className?: string;
 };
@@ -34,13 +34,11 @@ export function DesertNova({ active, className = "" }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const fine = useMedia("(pointer: fine)");
-  const [seen, setSeen] = useState(false);
   const [inView, setInView] = useState(false);
   const [failed, setFailed] = useState(false);
   const [height, setHeight] = useState(0);
 
-  const up = active && inView;
-  if (up && !seen) setSeen(true); // once loaded he stays, paused while away
+  const up = active && inView; // loaded from the start, paused while away, so he is ready when the frames open
 
   useEffect(() => {
     const reason = missingSupport();
@@ -61,7 +59,7 @@ export function DesertNova({ active, className = "" }: Props) {
     setFailed(true);
   }
 
-  const live = seen && !reduced && !failed && height > 0;
+  const live = !reduced && !failed && height > 0;
   return (
     <div ref={root} data-nova data-testid="nova" aria-hidden className={`pointer-events-none ${className}`}>
       {live && <NovaStage mode="box" height={height} follow={fine} entrance={false} paused={!up} onFail={fail} />}

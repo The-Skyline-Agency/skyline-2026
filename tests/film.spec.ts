@@ -20,26 +20,26 @@ test("the headline is readable over the still before any frame has arrived", asy
 test("missing frames fall back to the closest one that loaded", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route(NUMBERED, (route) => (/(079|095|209)\.webp/.test(route.request().url()) ? route.continue() : route.abort()));
+  await page.route(NUMBERED, (route) => (/(001|017|243)\.webp/.test(route.request().url()) ? route.continue() : route.abort()));
   await page.goto("/");
   await goTo(page, 0.2);
-  await expect(stage(page)).toHaveAttribute("data-frame", "95");
+  await expect(stage(page)).toHaveAttribute("data-frame", "17");
   expect(errors).toEqual([]);
 });
 
-test("the still steps aside once frames play, so it cannot show through the hole", async ({ page }) => {
+test("the still steps aside once frames play, so it cannot show through the porthole", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 0.7);
-  await expect(stage(page)).toHaveAttribute("data-frame", /^1[89]\d$/);
+  await goTo(page, 2.3);
+  await expect(stage(page)).toHaveAttribute("data-frame", /^2[23]\d$/);
   await expect(page.getByTestId("poster")).toBeHidden();
 });
 
 test("the film follows the scroll to its last frame and back", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 1);
-  await expect(stage(page)).toHaveAttribute("data-frame", "209");
+  await goTo(page, 2.5);
+  await expect(stage(page)).toHaveAttribute("data-frame", "243");
   await goTo(page, 0);
-  await expect(stage(page)).toHaveAttribute("data-frame", "79");
+  await expect(stage(page)).toHaveAttribute("data-frame", "1");
 });
 
 test("crossing 1000px swaps the frame set and never stretches the picture", async ({ page, isMobile }) => {
@@ -77,7 +77,7 @@ test("the capability rows open one at a time, from the keyboard too", async ({ p
   await expect(list.getByText("We launch new brands")).toBeHidden();
 });
 
-test("after the burst a ragged hole eats the debris and the dark ground, showing the stars behind", async ({ page }) => {
+test("the porthole glass is cut out from frame 161, showing the stars behind", async ({ page }) => {
   await page.goto("/");
   /** Alpha at fractions of the frame, read from the shipped file. */
   const alpha = (set: string, frame: number, points: [number, number][]) =>
@@ -92,9 +92,12 @@ test("after the burst a ragged hole eats the debris and the dark ground, showing
       { set, frame, points },
     );
   for (const set of ["desktop", "phone"]) {
-    expect(await alpha(set, 101, [[0.02, 0.02], [0.5, 0.5]])).toEqual([255, 255]); // the flower and its ground, whole
-    expect(await alpha(set, 181, [[0.5, 0.5], [0.02, 0.02]])).toEqual([0, 255]); // a hole in the middle, the edge still there
-    expect(await alpha(set, 209, [[0.5, 0.5], [0.2, 0.3], [0.8, 0.7], [0.02, 0.98]])).toEqual([0, 0, 0, 0]); // all gone
+    expect(await alpha(set, 101, [[0.02, 0.02], [0.5, 0.5]])).toEqual([255, 255]); // inside the station, whole
+    // Glass between a card, a pen and a colour fan passing in front of it: only the glass goes. In pixels of the 1920 x 1080 take.
+    const at = ([x, y]: number[]): [number, number] => [set === "desktop" ? x / 1919 : (x - 656) / 607, y / 1079];
+    expect(await alpha(set, 191, [[1026, 508], [971, 478], [966, 543], [1046, 553]].map(at))).toEqual([0, 255, 255, 255]);
+    expect(await alpha(set, 231, [[0.5, 0.5], [0.02, 0.02]])).toEqual([0, 255]); // the glass gone, the wall still there
+    expect(await alpha(set, 243, [[0.5, 0.5], [0.2, 0.3], [0.8, 0.7], [0.02, 0.98]])).toEqual([0, 0, 0, 0]); // out in space
   }
   await expect(page.getByTestId("frames")).toHaveCSS("mix-blend-mode", "normal");
   await expect(page.locator("[data-loop]")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"); // nothing behind the hole but the stars
@@ -102,31 +105,31 @@ test("after the burst a ragged hole eats the debris and the dark ground, showing
 
 test("the stars and Nova come in a little before the first slide's words", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 0.74); // where the words start to come in
+  await goTo(page, 2.99); // where the words start to come in
   const opacity = (selector: string) => page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity));
-  await expect.poll(() => opacity("[data-loop]")).toBeLessThan(0.5); // the flower's dark ground is mostly gone
+  await expect.poll(() => opacity("[data-loop]")).toBeLessThan(0.5); // the frames are mostly gone
   await expect.poll(() => opacity("[data-nova]")).toBeGreaterThan(0.5);
   await expect.poll(() => opacity("[data-one]")).toBeLessThan(0.05);
 });
 
-test("the slides sit on the old site's near-black, with its blurred glow behind the stars", async ({ page }) => {
+test("the slides sit on near-black, with space over Earth's limb behind the stars", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 1);
+  await goTo(page, 3.25);
   await expect(page.locator("#film")).toHaveCSS("background-color", "rgb(13, 14, 19)");
-  const glow = stage(page).locator("img[src*='/media/glow']");
-  await expect(glow).toBeVisible();
-  await expect.poll(() => glow.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  const earth = stage(page).locator("img[src*='/media/earth-limb']");
+  await expect(earth).toBeVisible();
+  await expect.poll(() => earth.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("both slides float on the scroll-driven starfield, with no landscape video", async ({ page }) => {
   await page.goto("/");
   const stars = page.getByTestId("starfield");
   const picture = () => stars.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await goTo(page, 1);
+  await goTo(page, 3.25);
   await expect(stars).toBeVisible();
   await expect(stage(page).locator("video[src*='/media/world-'], video[src*='/media/galaxy']")).toHaveCount(0);
   const before = await picture();
-  await goTo(page, 1.85);
+  await goTo(page, 4.1);
   await expect.poll(picture).not.toBe(before);
 });
 
@@ -143,14 +146,20 @@ test.describe("reduced motion", () => {
   });
 });
 
-test("Nova waits behind the flower frames from the start, no fade, and stays afloat over both slides", async ({ page }) => {
+test("Nova loads with the page, not when his slide comes up, so he is ready behind the frames", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("nova").locator("canvas")).toHaveCount(1, { timeout: 15_000 }); // still at the top
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("Nova waits behind the frames from the start, no fade, and stays afloat over both slides", async ({ page }) => {
   await page.goto("/");
   const nova = page.getByTestId("nova");
   await goTo(page, 0.3);
-  await expect(nova).toHaveCSS("opacity", "1"); // the frames hide him until their hole opens
+  await expect(nova).toHaveCSS("opacity", "1"); // the frames hide him until the porthole opens
   const [his, theirs] = await page.evaluate(() => [document.querySelector("[data-nova]")!, document.querySelector("[data-beat=hero] > div")!].map((el) => Number(getComputedStyle(el).zIndex)));
   expect(his).toBeLessThan(theirs);
-  await goTo(page, 1);
+  await goTo(page, 3.25);
   await expect(nova).toHaveCSS("opacity", "1");
   await expect(nova.locator("canvas")).toBeVisible();
   await expect(nova.locator("img")).toHaveCount(0); // no still picture
@@ -161,7 +170,7 @@ test("Nova waits behind the flower frames from the start, no fade, and stays afl
   expect(Math.abs(box.width - width)).toBeLessThanOrEqual(1);
   expect(Math.abs(box.x - (view.width - width) / 2)).toBeLessThanOrEqual(1);
   expect(Math.round(box.height)).toBe(view.height);
-  await goTo(page, 1.85);
+  await goTo(page, 4.1);
   await expect(nova).toHaveCSS("opacity", "1");
   await expect(nova.locator("canvas")).toBeVisible();
   // The services stay clickable through him.
@@ -172,7 +181,7 @@ test("Nova waits behind the flower frames from the start, no fade, and stays afl
 
 test("the services slide has no chart and no fog over it", async ({ page }) => {
   await page.goto("/");
-  await goTo(page, 1.85);
+  await goTo(page, 4.1);
   const two = page.locator('[data-beat="world-two"]');
   await expect(two.locator("figure")).toHaveCount(0);
   await expect(two.locator("[data-mist]")).toHaveCount(0);

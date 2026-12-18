@@ -41,7 +41,6 @@ Google Flow, Nano Banana 3, 0 credits each.
 | `armature.webp` | Slim aluminium armature with five glass vessels, each holding a plant wired to a circuit board, on black |
 | `blossom.webp` | Huge glass blossom with circuit veins in its petals, on black |
 | `vessel.webp`, `macro-gills.webp` | One glass vessel with glowing gills behind glass, on black |
-| `stone-1.webp` to `stone-3.webp` | Three loose mossy stones with a circuit fragment, on flat dark green |
 | `macro-board.webp` | Crop of `docs/storyboard/k3.jpg` |
 | `mist.webp` | Wide bank of grey fog on pure black, used with screen blending |
 
@@ -87,6 +86,44 @@ Flow total so far: 70 credits.
 
 Flow total so far: about 166 credits.
 
+
+## Spiral galaxy hero, 2026-12-16
+
+Replaces the crystal flower take. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs`.
+
+| File in `imgs` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `spiral-galaxy-a.jpg`, `spiral-galaxy-b.jpg` | none | Nano Banana 2.1, text only: spiral galaxy seen almost face-on, warm white core, arms of lilac, violet and cyan star dust. Take A chosen | 0 |
+| `hero-galaxy/take-1.mp4` (720p) and `take-1-1080p.mp4` ("1080p Upscaled" download) | `assets/film/galaxy.mp4` (the 1080p file), cut into `public/film/{desktop,phone}/079-209.webp` and both `poster.webp` (frame 079) by `scripts/film/build-frames.mjs` | Omni 1.2 Flash, 8 s 720p, start frame `spiral-galaxy-a.jpg` only, locked-off: the galaxy turns, its core flares at about 3.5 s, the burst tears the arms outward and burns out to embers | 24 |
+
+Flow total so far: about 262 credits.
+
+## Space station fly-through hero, 2026-12-17
+
+Replaces the spiral galaxy take. Script, prompts and every take: `docs/storyboard/flythrough-script.md`. Originals in `/Users/flavioczuk/Downloads/_sky/skyline/imgs/flythrough`. The galaxy hero's uncommitted frames and script are kept as `flythrough/backup-galaxy-hero.patch` (apply with `git apply`).
+
+| File in `imgs/flythrough` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `seedance/draft3-1080.mov` | `assets/film/flythrough.mov` | Magnific, Seedance 2.5, 20 s Draft from the station still, then HD finish at 1080p (creation `lJFNpIPgv9`) | 15,800 Magnific (HD finish), plus the draft |
+| `seedance/bridge1-1080.mov` | `assets/film/flythrough-bridge.mov` | Magnific, Seedance 2.5, 5 s Draft between draft 3's frames at 8.0 s and 11.0 s, then HD finish at 1080p (creation `1laJcvqr4r`) | 3,950 Magnific (HD finish), plus the draft |
+
+`scripts/film/build-frames.mjs` splices the two into one 22 s take, cuts the porthole glass out of the alpha and writes `public/film/{desktop,phone}/001-243.webp` (12 fps, 1920x1080 and the middle 608x1080) and both `poster.webp` (frame 001). The Seedance drafts were about 2,000 credits each by the button tooltip; the exact charge was not shown.
+
+## Hero asteroids and scan ring, 2026-12-17
+
+The three mossy stones over the hero are replaced by two asteroids, and the bottom-right stone is gone. The scan ring is off the hero (`public/media/scan-ring.*` and `scripts/film/scan-ring.mjs` are left in place but unused).
+
+| File in `imgs` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `asteroids/asteroids-a.png` | `assets/stills/asteroids.png`, cut into `public/media/asteroid-1.webp` (big, top right) and `asteroid-2.webp` (jagged, bottom) by `node scripts/film/build-media.mjs asteroids` | Magnific, Google Nano Banana 2.1, 16:9 1K, text only: two realistic asteroids side by side, grey-brown regolith and craters, hard light from the upper left, on flat chroma green (creation `Syq3Zp9Ub8`) | 0 (credit-free generation) |
+
+## Space backdrop behind Nova, 2026-12-17
+
+Replaces `public/media/glow.webp` (the old site's blurred glow) behind the film's star field and Nova.
+
+| File in `imgs` | Copy in the repo | Made from | Credits |
+|---|---|---|---|
+| `backgrounds/earth-limb.jpg` (2000x1116) | `public/media/earth-limb.webp` (webp quality 84) | Supplied by the client in chat: dark space over Earth's lit blue limb. Source and licence not recorded | none |
 
 ## Landscape loops, steadied 2026-12-16
 

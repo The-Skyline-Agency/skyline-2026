@@ -15,9 +15,9 @@ export const hero = {
   action: talk,
   /** Labels for the squares that scan the hero object: the first two carry a readout beside them, the third a chip only. */
   trackers: [
-    { chip: "Specimen 01", readout: ["Dallas, TX", "32.7767 N, 96.7970 W"] },
-    { chip: "Strategy", readout: ["Research, positioning,", "naming, voice"] },
-    { chip: "Specimen 02" },
+    { chip: "Data Signals", readout: ["Brand awareness", `+${engagement.figure} engagement`] },
+    { chip: "Trajectory", readout: ["Revenue growth", `${revenue.figure} in one year`] },
+    { chip: "AI Insights" },
   ],
 };
 

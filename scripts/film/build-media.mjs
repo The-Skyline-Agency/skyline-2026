@@ -72,13 +72,24 @@ async function loop(name, seamless = false, steady = false) {
 
 const webp = (name, image, quality = 80) => image.webp({ quality, alphaQuality: 80, effort: 6 }).toFile(`${OUT}/${name}.webp`);
 
-async function stones() {
-  const { width, height } = await sharp("assets/stills/stones.jpg").metadata();
-  const [ground] = await Promise.all([sharp("assets/stills/stones.jpg").extract({ left: 20, top: 20, width: 80, height: 80 }).resize(1, 1).raw().toBuffer()]);
-  for (const i of [0, 1, 2]) {
-    const third = Math.floor(width / 3);
-    const part = await cutOut(sharp("assets/stills/stones.jpg").extract({ left: i * third, top: 0, width: third, height }), [...ground], 14);
-    await webp(`stone-${i + 1}`, sharp(await part.trim({ threshold: 1 }).toBuffer()).resize({ width: 720 }));
+/** Cuts an object out of a flat chroma green ground: alpha from how much greener than red and blue a pixel is, and the green cast taken off the edges. */
+async function keyGreen(image) {
+  const { data, info } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(info.width * info.height * 4);
+  for (let p = 0; p < info.width * info.height; p++) {
+    const [r, g, b] = [data[p * 3], data[p * 3 + 1], data[p * 3 + 2]];
+    out.set([r, Math.min(g, Math.max(r, b)), b, Math.min(255, Math.max(0, 255 - (g - Math.max(r, b) - 28) * 3))], p * 4);
+  }
+  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } });
+}
+
+/** Two asteroids side by side on green (assets/stills/asteroids.png, Nano Banana 2.1): the big one, then the jagged one. */
+async function asteroids() {
+  const { width, height } = await sharp("assets/stills/asteroids.png").metadata();
+  for (const i of [0, 1]) {
+    const half = Math.floor(width / 2);
+    const part = await (await keyGreen(sharp("assets/stills/asteroids.png").extract({ left: i * half, top: 0, width: half, height }))).png().toBuffer();
+    await webp(`asteroid-${i + 1}`, sharp(await sharp(part).trim({ threshold: 1 }).toBuffer()).resize({ width: 720 }));
   }
 }
 
@@ -89,7 +100,7 @@ async function armature() {
 }
 
 const jobs = {
-  stones,
+  asteroids,
   armature,
   blossom: () => webp("blossom", sharp("assets/stills/blossom.jpg").resize(2200), 78),
   vessel: () => webp("vessel", sharp("assets/stills/vessel.jpg").extract({ left: 340, top: 0, width: 880, height: 1530 }), 82),
