@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
+import { SplitCard } from "@/components/ui/split-card";
 import type { Action } from "@/content/types";
 import { BEATS, FILM_HEIGHT, FILM_QUERY, frameAt, hatchOnScreen } from "@/lib/film";
 import { gsap, useGSAP } from "@/lib/motion";
@@ -19,9 +20,9 @@ import { DesertNova } from "@/components/nova/desert-nova";
 
 type Props = {
   hero: { title: string; lead: string; cue: string; action: Action; trackers: Tracker[] };
-  vision: { tag: string; title: string; text: string };
+  vision: { tag: string; title: string; text: string[] };
   worldOne: { label: string[]; title: string; text: string; hotspots: Hotspot[] };
-  worldTwo: { title: string; services: { title: string; text: string }[] };
+  worldTwo: { title: string; mix: React.ComponentProps<typeof SplitCard>; services: { title: string; text: string }[] };
 };
 
 const SCROLL = FILM_HEIGHT - 1; // viewports the stage stays pinned for
@@ -44,6 +45,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const frames = useRef<FrameCanvasHandle>(null);
+  const aurora = useRef<HTMLVideoElement>(null);
   const runs = useMedia(FILM_QUERY);
   const wide = useMedia("(min-width: 1000px)");
   const set = wide ? "desktop" : "phone";
@@ -63,6 +65,8 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           onUpdate: ({ progress }) => {
             const at = progress * SCROLL;
             frames.current?.show(frameAt(at));
+            const video = aurora.current;
+            if (video && (at < BEATS.auroraOut[1]) === video.paused) void (video.paused ? video.play().catch(() => {}) : video.pause());
             setNear(at < 1.5 ? 0 : at < 3.25 ? 1 : at < BEATS.cross[1] ? 2 : 3); // the stars and Nova wake before the porthole opens
           },
         },
@@ -73,6 +77,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
 
       on(BEATS.heroOut, find("[data-hero]"), { opacity: 1, y: 0 }, { opacity: 0, y: -60 });
       on(BEATS.loopOut, find("[data-loop]"), { opacity: 1 }, { opacity: 0 });
+      on(BEATS.auroraOut, find("[data-aurora]"), { opacity: 1 }, { opacity: 0 });
       line.set(find("[data-hero] a"), { pointerEvents: "none" }, 0.25);
       for (const stone of find<HTMLElement>("[data-stone]")) {
         const { x, y, grow, spin } = stone.dataset;
@@ -88,7 +93,10 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
       line.fromTo(find("[data-hotspot]"), { scale: 0 }, { scale: 1, duration: 0.1, stagger: 0.04, ease: "back.out(1.6)" }, 3.05);
       on(BEATS.worldOneOut, find("[data-one]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40 });
 
-      on(BEATS.worldTwoIn, find("[data-two]"), { opacity: 0, y: 60 }, { opacity: 1, y: 0 });
+      // The layer shows at once and only rises; its pieces fade one by one. A fading parent would switch off the glass blur until it is opaque.
+      line.set(find("[data-two]"), { opacity: 1 }, BEATS.worldTwoIn[0]);
+      on(BEATS.worldTwoIn, find("[data-two]"), { y: 60 }, { y: 0 });
+      on(BEATS.worldTwoIn, find("[data-two] h2, [data-two] figure, [data-two] [data-row]"), { opacity: 0 }, { opacity: 1 });
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 3.75);
       line.set({}, {}, SCROLL);
     },
@@ -144,17 +152,33 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
                 />
               </div>
             )}
+            {/* At rest the aurora on Earth's limb moves over the first frame: the take is frame 1 itself, moving only in a band along the limb. Wide screens only: the phone frames are cropped differently. */}
+            {runs && wide && (
+              <video
+                ref={aurora}
+                data-aurora
+                src="/media/aurora.mp4"
+                muted
+                loop
+                playsInline
+                autoPlay
+                aria-hidden
+                tabIndex={-1}
+                className="absolute inset-0 size-full object-cover"
+              />
+            )}
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
           <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-night from-30% to-transparent md:hidden" />
             <Trackers items={hero.trackers} className="absolute inset-0 hidden film:block" />
-            <div className="relative">
+            {/* Wide screens: the headline sits in the middle of the free height, the lead stays at the foot. */}
+            <div className="relative md:my-auto">
               <h1 className="text-display max-w-[10ch]">{hero.title}</h1>
               <Button action={hero.action} variant="outline" className="mt-7 film:pointer-events-auto" />
             </div>
             <div className="relative flex items-end justify-between gap-10">
-              <p className="text-lead max-w-[25ch] md:max-w-[30ch]">{hero.lead}</p>
+              <p className="text-lead max-w-[25ch] md:max-w-[30ch] md:text-[1.25rem] md:leading-[1.15]">{hero.lead}</p>
               <p className="text-label hidden md:block">{hero.cue}</p>
             </div>
           </div>
@@ -166,7 +190,13 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
             <div className="relative flex flex-col items-center">
               <Tag>{vision.tag}</Tag>
               <h2 className="text-vision mt-6 max-w-[14ch]">{vision.title}</h2>
-              <p className="text-lead mt-6">{vision.text}</p>
+              <p className="text-lead mt-6">
+                {vision.text.map((line) => (
+                  <span key={line} className="md:block">
+                    {line}{" "}
+                  </span>
+                ))}
+              </p>
             </div>
           </div>
         </div>
@@ -195,9 +225,16 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
         </div>
 
         <div data-beat="world-two" id={runs ? undefined : "capabilities"} className={beat}>
-          <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:flex-row md:items-end`} onFocus={(event) => runs && bringOn(section.current!, 4.1, event)}>
-            <h2 className="text-vision max-w-[12ch] md:self-start">{worldTwo.title}</h2>
-            <Accordion id="capabilities" items={worldTwo.services} className="w-full md:max-w-[26rem]" />
+          {/* Wide screens: a smaller title left of centre with an arrow before it, the client mix card below it, the list beside him right of centre. */}
+          <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:block`} onFocus={(event) => runs && bringOn(section.current!, 4.1, event)}>
+            <h2 className="text-vision max-w-[12ch] md:absolute md:top-[19%] md:left-[21%] md:max-w-[17ch] md:text-[clamp(2rem,2.5vw,3rem)] md:leading-[1.05] md:tracking-[-0.03em]">
+              <svg aria-hidden viewBox="0 0 12 12" className="absolute top-[0.3em] -left-[1.1em] hidden size-[0.5em] fill-none stroke-current stroke-[1.25] md:block">
+                <path d="M1 11 11 1M3.5 1H11v7.5" />
+              </svg>
+              {worldTwo.title}
+            </h2>
+            <SplitCard {...worldTwo.mix} className="hidden md:absolute md:top-[54%] md:left-[13%] md:block md:w-[clamp(280px,22vw,380px)]" />
+            <Accordion id="capabilities" items={worldTwo.services} className="w-full md:absolute md:top-[38%] md:left-[53%] md:w-[29vw] md:max-w-[36rem]" />
           </div>
         </div>
         {/* Only in the pinned film: stacked beats have no one screen for him to float over. He roams the middle 60% of wide screens. */}

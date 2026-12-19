@@ -15,7 +15,7 @@ export const nav: NavItem[] = [
     href: "#services",
     children: [
       { label: "Launch a brand", href: "#launch" },
-      { label: "Grow a brand", href: "#grow" },
+      { label: "Elevate a brand", href: "#grow" },
     ],
   },
   {
@@ -37,14 +37,6 @@ export const nav: NavItem[] = [
   },
 ];
 
-export const socials: Action[] = [
-  { label: "Instagram", href: "https://instagram.com/skylineagency/" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/the-skyline-agency/" },
-  { label: "Behance", href: "https://www.behance.net/theskylineagency" },
-  { label: "Facebook", href: "https://facebook.com/theskylineagency/" },
-  { label: "X", href: "https://twitter.com/Skyline_Agency" },
-];
-
 export const legal = "2026 The Skyline Agency LLC";
 
 const [services, approach, about, work] = nav;
@@ -61,7 +53,6 @@ export const footerColumns: { title: string; links: Action[] }[] = [
       { label: contact.phone, href: contact.phoneHref },
     ],
   },
-  { title: "Follow", links: socials },
 ];
 
 export const backToTop: Action = { label: "Back to top", href: "#main" };

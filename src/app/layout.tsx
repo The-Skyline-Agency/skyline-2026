@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "The Skyline Agency | Strategy, branding and websites in Dallas, TX",
   description:
-    "A full-service agency in Dallas, TX. Strategy, branding, websites and media production, grown by one team.",
+    "A full-service agency in Dallas, TX. Strategy, branding, websites and media production, launched by one crew.",
   // Preview only. The live site still serves theskylineagency.com.
   robots: { index: false, follow: false },
 };

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { LoopVideo } from "@/components/ui/loop-video";
 import { PixelEdge } from "@/components/ui/pixel-edge";
 import { Reveal } from "@/components/ui/reveal";
 import { Tag } from "@/components/ui/tag";
@@ -15,10 +16,10 @@ type Props = {
   title: string;
   text: string;
   stats: Stat[];
-  /** Four, each with its name on a chip. */
-  projects: { name: string; picture: Pick<Picture, "src" | "alt"> }[];
-  /** Two decorative close-ups. */
-  macros: string[];
+  /** Four, each with its name on a chip. One with a video loops it over a still of its first frame. */
+  projects: { name: string; picture: Pick<Picture, "src" | "alt">; video?: { src: string; poster: string } }[];
+  /** Two decorative close-ups; one with a video loops it over its still. */
+  macros: { src: string; video?: string }[];
 };
 
 // Where each tile rests (desktop, percent of the section) and where it flies in from (percent of the window).
@@ -34,7 +35,7 @@ const places = {
     { at: "md:left-[85%] md:top-[34%] md:w-[12%] aspect-[3/4]", from: [40, 15] },
   ],
   stats: [
-    { at: "md:left-[21%] md:top-[21%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-18, -45], tone: "bg-night text-white" },
+    { at: "md:left-[21%] md:top-[21%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-25, 40], tone: "bg-night text-white" },
     { at: "md:left-[70%] md:top-[32%] md:w-[12%] aspect-square", from: [20, 55], tone: "bg-lilac text-night" },
     { at: "md:left-[25%] md:top-[70%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-10, 60], tone: "bg-ink text-white" },
   ],
@@ -54,7 +55,8 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
         for (const tile of gsap.utils.toArray<HTMLElement>("[data-tile]")) {
           const x = Number(tile.dataset.x) * reach;
           const y = Number(tile.dataset.y) * reach;
-          line.fromTo(tile, { x: `${x}vw`, y: `${y}vh` }, { x: 0, y: 0, duration: 0.42, ease: "power2.out" }, 0);
+          // The heading (just above the section's middle) meets the screen's middle at about 0.48: the tiles land then, at an even pace so they do not look done early.
+          line.fromTo(tile, { x: `${x}vw`, y: `${y}vh` }, { x: 0, y: 0, duration: 0.48, ease: "none" }, 0);
           line.to(tile, { x: `${x * 0.25}vw`, y: `${y * 0.25}vh`, duration: 0.4, ease: "power1.in" }, 0.6);
         }
       });
@@ -66,8 +68,8 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
 
   return (
     // Under the approach stage it slides up over the last step, which holds still (the stage keeps one spare viewport for it).
-    // Clipped by clip-path, not overflow, so the pixel seam (6/17 of the width tall) can stand above the top.
-    <section ref={section} id={id} data-nav="dark" className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-36vw_0_0)] px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
+    // Clipped by clip-path, not overflow, so the pixel seam (6/17 of the width tall) can stand above the top and the tiles can drift on below the foot.
+    <section ref={section} id={id} data-nav="dark" className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-36vw_0_-100vh)] px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
       <PixelEdge className="text-paper" />
       <div data-copy className="relative mx-auto flex flex-col items-center text-center md:absolute md:top-1/2 md:left-1/2 md:w-[35%] md:-translate-1/2">
         <Reveal className="flex flex-col items-center">
@@ -76,23 +78,32 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
           <p className="text-lead mt-5 max-w-[34ch] leading-[1.1] text-balance">{text}</p>
         </Reveal>
       </div>
-      <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-2 md:mt-0 md:contents">
-        {projects.map(({ name, picture }, i) => (
+      {/* Wide screens: the tiles' own frame, cut at the top so none flies in over the section above, open below so none is cut off as they leave. */}
+      <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-2 md:pointer-events-none md:absolute md:inset-0 md:mt-0 md:block md:[clip-path:inset(0_0_-100vh)]">
+        {projects.map(({ name, picture, video }, i) => (
           <figure key={name} {...tile(places.projects[i].from, places.projects[i].at)}>
-            <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1000px) 20vw, 100vw" className="rounded-[12px] object-cover" />
-            <figcaption className="text-label absolute -bottom-2 left-3 rounded-[4px] bg-white px-2 py-1.5 text-[0.75rem]">{name}</figcaption>
+            {video ? (
+              <LoopVideo src={video.src} poster={video.poster} className="absolute inset-0 rounded-[12px]" />
+            ) : (
+              <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1000px) 20vw, 100vw" className="rounded-[12px] object-cover" />
+            )}
+            <figcaption className="text-label absolute bottom-3 left-3 rounded-[4px] bg-white px-2 py-1.5 text-[0.75rem]">{name}</figcaption>
           </figure>
         ))}
-        {macros.map((src, i) => (
+        {macros.map(({ src, video }, i) => (
           <div key={src} {...tile(places.macros[i].from, places.macros[i].at)}>
-            <Image src={src} alt="" fill sizes="(min-width: 1000px) 15vw, 50vw" className="rounded-[12px] object-cover" />
+            {video ? (
+              <LoopVideo src={video} poster={src} className="absolute inset-0 rounded-[12px]" />
+            ) : (
+              <Image src={src} alt="" fill sizes="(min-width: 1000px) 15vw, 50vw" className="rounded-[12px] object-cover" />
+            )}
           </div>
         ))}
         {stats.map(({ figure, label }, i) => {
           const { at, from, tone } = places.stats[i];
           return (
             <div key={label} {...tile(from, `${at} flex flex-col justify-between rounded-[12px] p-4 ${tone}`)}>
-              <p className="text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[0.85] font-medium tracking-[-0.05em]">{figure}</p>
+              <p className="text-[clamp(2rem,3.2vw,4.5rem)] leading-[0.85] font-medium tracking-[-0.05em]">{figure}</p>
               <p className="text-label text-[0.75rem]">{label}</p>
             </div>
           );

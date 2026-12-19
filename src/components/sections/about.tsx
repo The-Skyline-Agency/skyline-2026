@@ -4,9 +4,10 @@ import { Reveal } from "@/components/ui/reveal";
 export function About({ id, title, points }: { id: string; title: string; points: string[] }) {
   return (
     <section id={id} data-nav="dark" className="bg-paper px-page pb-24 md:pb-32">
-      <div aria-hidden className="mx-auto flex h-40 w-px flex-col items-center md:h-56">
-        <div className="w-px grow origin-top bg-night motion-safe:[animation:grow-down_linear_both] motion-safe:[animation-timeline:view()] motion-safe:[animation-range:entry_60%_cover_55%]" />
-        <div className="size-2.5 shrink-0 rounded-full bg-night" />
+      {/* Line and dot share one scroll timeline: the dot pops in only once the line has reached it. */}
+      <div aria-hidden className="mx-auto flex h-40 w-px flex-col items-center [view-timeline-name:--about-line] md:h-56">
+        <div className="w-px grow origin-top bg-night motion-safe:[animation:grow-down_linear_both] motion-safe:[animation-timeline:--about-line] motion-safe:[animation-range:entry_60%_cover_55%]" />
+        <div className="size-2.5 shrink-0 rounded-full bg-night motion-safe:[animation:dot-in_ease-out_both] motion-safe:[animation-timeline:--about-line] motion-safe:[animation-range:cover_55%_cover_58%]" />
       </div>
       <Reveal as="h2" className="text-section mx-auto mt-8 max-w-[30ch] text-center">
         {title}

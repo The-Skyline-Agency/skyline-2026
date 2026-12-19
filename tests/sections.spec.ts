@@ -49,7 +49,8 @@ test.describe("approach", () => {
     for (let active = 0; active < 4; active++) {
       await goTo(page, "#approach", active);
       for (let i = 0; i < 4; i++) {
-        await expect(steps.nth(i)).toHaveCSS("opacity", i === active ? "1" : "0");
+        // The pieces of a step fade, not the step itself: its heading stands for them.
+        await expect(steps.nth(i).getByRole("heading")).toHaveCSS("opacity", i === active ? "1" : "0");
         await expect(steps.nth(i)).toHaveCSS("pointer-events", i === active ? "auto" : "none");
       }
     }

@@ -38,9 +38,8 @@ Google Flow, Nano Banana 3, 0 credits each.
 | `world-one.webp` | First frame of the alien valley loop (see Alien landscapes) |
 | `world-two.webp` | First frame of the desert cable loop (see Alien landscapes) |
 | `footer.webp` | Night macro of moss and ferns with black cables and lime status lights |
-| `armature.webp` | Slim aluminium armature with five glass vessels, each holding a plant wired to a circuit board, on black |
-| `blossom.webp` | Huge glass blossom with circuit veins in its petals, on black |
-| `vessel.webp`, `macro-gills.webp` | One glass vessel with glowing gills behind glass, on black |
+| `robot-hand.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/approach-robot-hand-original.mp4`, 720x1280, 6 s), licence to confirm. Blue-grey ground pushed to pure black with a levels pass, lightly sharpened, played forward then back so it loops with no jump (11.7 s), no audio. The still is its first frame. Replaced `armature.webp` (the plant mast) and then the robot-hand still on the second Approach step. The earlier still is archived as `_sky/skyline/imgs/approach-robot-hand-original.jpg`. |
+| `macro-gills.webp` | One glass vessel with glowing gills behind glass, on black |
 | `macro-board.webp` | Crop of `docs/storyboard/k3.jpg` |
 | `mist.webp` | Wide bank of grey fog on pure black, used with screen blending |
 
@@ -50,7 +49,10 @@ Magnific, License = Free, downloaded 2026-12-15.
 
 | File in `public/media/` | Author | Source |
 |---|---|---|
-| `rocket.webp` | Magnific (AI-generated, free) | https://www.magnific.com/free-ai-image/rocket-launch-towards-moon_417085638.htm |
+| `astronaut.webp` | Supplied by the user 2026-12-18 (original `_sky/skyline/imgs/astronaut-galaxy-visor-user.jpg`), licence to confirm | Replaced `blossom.webp` behind the Flight plan step |
+| `cockpit.webp` | Supplied by the user 2026-12-18 (original `_sky/skyline/imgs/cockpit-earth-user.jpg`), licence to confirm | Replaced `armature.webp` behind the Transparency and Accountability step |
+| `shuttle-night.webp` | Supplied by the user 2026-12-18 (original `_sky/skyline/imgs/shuttle-night-blue-user.jpg`), cropped 820x1020 tight around the shuttle, blacks crushed and vignetted to sit on the black stage, licence to confirm | Replaced `vessel.webp` behind the Growth step |
+| `shuttle.webp` | Supplied by the user 2026-12-18 (original `_sky/skyline/imgs/shuttle-launch-user.jpg`), licence to confirm | Replaced `rocket.webp` (Magnific AI, rocket-launch-towards-moon_417085638) |
 | `earth.webp` | Magnific (free) | https://www.magnific.com/free-photo/planet-earth-background_49654956.htm |
 
 ## Bioluminescent direction, proposed 2026-12-15
@@ -162,10 +164,26 @@ The 720p takes looked soft when stretched full screen. Flow's "1080p Upscaled" d
 
 ## News stand-ins
 
-The three News posts are placeholders until the blog exists. Their pictures are 4:3 crops (1200 x 900) of the generated images above:
+The three News posts are placeholders until the blog exists. Their pictures are 4:3 crops (1200 x 900) of photos the user supplied on 2026-12-18 (they replaced the earlier generated flora images):
 
 | File | Original |
 |---|---|
-| `public/news/design.jpg` | `Glass_jellyfish_..._8a899ae7` |
-| `public/news/ai.jpg` | `Synthetic_organism_with_glowing_..._0bb6a0ef` |
-| `public/news/development.jpg` | `Misty_valley_..._2b87a65a` |
+| `public/news/design-desk.jpg` | Supplied by the user 2026-12-18, cropped 4:3 from `_sky/skyline/imgs/news-design-desk-user.jpg`, licence to confirm |
+| `public/news/ai-hands.jpg` | Supplied by the user 2026-12-18, cropped 4:3 from `_sky/skyline/imgs/news-ai-hands-user.jpg`, licence to confirm |
+| `public/news/dev-desk.jpg` | Supplied by the user 2026-12-18, cropped 4:3 from `_sky/skyline/imgs/news-dev-desk-user.jpg`, licence to confirm |
+
+## Hero aurora loop
+
+Originals, the start frame and the mask are in `_sky/skyline/imgs/aurora`. A second take (the aurora keyed onto black and screened over the frame) was tried and dropped on 2026-12-18; it stays there as `aurora-blend*.mp4`.
+
+| File | Source |
+|---|---|
+| `public/media/aurora.mp4` | Kling 2.5 on Magnific (relax mode, no credits), 10 s 720p, start frame hero frame 1. Only a soft band along Earth's limb comes from the take (`aurora-mask.png`, station parts and city lights cut out); the rest is frame 1. Cross-faded into an 8 s loop. |
+
+## Skyline solves loop
+
+| File | Source |
+|---|---|
+| `public/media/astronauts.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-astronauts-original.mp4`, 720x1280, 21 s), licence to confirm. Cropped to 3:4, scaled to 420x560, sharpened, audio removed. The still is its first frame. Replaces `macro-gills.webp` in the collage. |
+| `public/media/dymatize-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-dymatize-prewo-original.mp4`, Dymatize PRE W.O. spot, 1024x576, 10 s). Cropped to 4:3, scaled to 560x420, sharpened, no audio. The still is its first frame. Replaces the Dymatize photo in the collage only. |
+| `public/media/orbit-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-orbit-original.mp4`, 720x720, 17 s), licence to confirm. Cropped to 8:7, scaled to 480x420, sharpened, audio removed. The still is its first frame. Replaces `macro-board.webp` in the collage. |

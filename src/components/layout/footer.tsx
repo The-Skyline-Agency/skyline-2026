@@ -24,11 +24,11 @@ export function Footer({ id, cta, address, columns, legal, top }: Props) {
       <div className="relative px-page pt-28 pb-6 md:pt-36">
         <Reveal className="flex flex-col items-center text-center">
           <h2 className="text-display max-w-[17ch] text-balance text-lilac">{cta.title}</h2>
-          <p className="text-lead mt-6 max-w-[30ch] text-balance">{cta.text}</p>
+          <p className="text-lead mt-6 max-w-[30ch] text-balance leading-[1.2]">{cta.text}</p>
           <Button action={cta.action} className="mt-8" />
         </Reveal>
         <Wordmark className="mt-32 w-full text-white md:mt-64" />
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-white/25 pt-8 md:grid-cols-[1.3fr_0.9fr_1fr_0.9fr_1fr_auto_0.7fr] md:gap-x-6">
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 border-t border-white/25 pt-8 md:grid-cols-[1.3fr_0.9fr_1fr_0.9fr_1fr_auto] md:gap-x-6">
           <address className="text-label col-span-2 leading-normal not-italic md:col-span-1">
             {address.map((line) => (
               <span key={line} className="block">

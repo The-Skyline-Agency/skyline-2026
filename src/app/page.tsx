@@ -10,10 +10,9 @@ import { Services } from "@/components/sections/services";
 import { about, approach, caseStudies, chart, cta, hero, news, services, solves, vision, worldOne, worldTwo } from "@/content/home";
 import { caseStudyProjects, projects } from "@/content/projects";
 import { backToTop, contact, footerColumns, legal, nav, talk } from "@/content/site";
-import { runningTotals } from "@/lib/chart";
 
-const totals = { ...chart, points: runningTotals(projects) };
-const collageProjects = ["airly", "barker-wellness", "dymatize", "think-apollo"].map((slug) => projects.find((project) => project.slug === slug)!);
+const collageLoops: Record<string, { src: string; poster: string }> = { dymatize: { src: "/media/dymatize-loop.mp4", poster: "/media/dymatize-loop.webp" } };
+const collageProjects = ["airly", "barker-wellness", "dymatize", "think-apollo"].map((slug) => ({ ...projects.find((project) => project.slug === slug)!, video: collageLoops[slug] }));
 
 export default function Home() {
   return (
@@ -22,8 +21,8 @@ export default function Home() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Film hero={hero} vision={vision} worldOne={worldOne} worldTwo={worldTwo} />
         <Services id="services" {...services} />
-        <Approach {...approach} chart={totals} />
-        <Collage id="solves" {...solves} projects={collageProjects} macros={["/media/macro-board.webp", "/media/macro-gills.webp"]} />
+        <Approach {...approach} chart={chart} />
+        <Collage id="solves" {...solves} projects={collageProjects} macros={[{ src: "/media/orbit-loop.webp", video: "/media/orbit-loop.mp4" }, { src: "/media/astronauts.webp", video: "/media/astronauts.mp4" }]} />
         <About id="about" {...about} />
         <CaseStudies id="work" {...caseStudies} projects={caseStudyProjects} />
         <News id="news" {...news} />

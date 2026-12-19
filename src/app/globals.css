@@ -37,6 +37,8 @@
 
 /* Phones too short for everything the film shows on a tall one, such as an iPhone with Safari's bars out. */
 @custom-variant short (@media (max-width: 999px) and (max-height: 800px));
+/* Laptop screens with little height: the approach cards pack tighter. */
+@custom-variant low (@media (max-height: 760px));
 
 @layer base {
   html {
@@ -190,4 +192,8 @@ html:not(.js) [data-panel] {
 }
 @keyframes grow-down {
   from { scale: 1 0; }
+}
+
+@keyframes dot-in {
+  from { scale: 0; opacity: 0; }
 }

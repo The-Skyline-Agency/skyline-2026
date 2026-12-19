@@ -157,7 +157,7 @@ test("the open menu closes when the window grows past it", async ({ page }) => {
 test("every approach step can be reached by Tab and is there for screen readers", async ({ page, isMobile }) => {
   test.skip(!!isMobile);
   await page.goto("/");
-  for (const name of ["Good Stewards of Your Dollar", "We design identities and websites people remember, then build them to last"]) await expect(page.getByRole("heading", { name })).toHaveCount(1);
+  for (const name of ["We Treat Your Budget Like Rocket Fuel", "We design identities and websites people remember, then build them to last"]) await expect(page.getByRole("heading", { name })).toHaveCount(1);
   await page.locator("#services a").last().focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "See the work" })).toBeFocused();

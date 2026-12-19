@@ -179,11 +179,10 @@ test("Nova waits behind the frames from the start, no fade, and stays afloat ove
   await expect(first).toHaveAttribute("aria-expanded", "true");
 });
 
-test("the services slide has no chart and no fog over it", async ({ page }) => {
+test("the services slide has no fog over it", async ({ page }) => {
   await page.goto("/");
   await goTo(page, 4.1);
   const two = page.locator('[data-beat="world-two"]');
-  await expect(two.locator("figure")).toHaveCount(0);
   await expect(two.locator("[data-mist]")).toHaveCount(0);
   await expect(two.locator('[class*="linear-gradient"]')).toHaveCount(0);
 });

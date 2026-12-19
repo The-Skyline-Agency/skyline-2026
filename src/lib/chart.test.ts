@@ -3,26 +3,17 @@ import { test } from "node:test";
 import * as home from "../content/home.ts";
 import { projects } from "../content/projects.ts";
 import * as site from "../content/site.ts";
-import { linePath, runningTotals } from "./chart.ts";
-
-test("running totals match the real project years", () => {
-  assert.deepEqual(runningTotals(projects), [
-    { year: 2017, total: 1 },
-    { year: 2020, total: 2 },
-    { year: 2021, total: 4 },
-    { year: 2023, total: 6 },
-  ]);
-});
+import { linePath } from "./chart.ts";
 
 test("the line starts bottom left, ends top right and keeps years to scale", () => {
-  const d = linePath(runningTotals(projects), 300, 120);
+  const d = linePath([{ year: 2017, total: 1 }, { year: 2020, total: 2 }, { year: 2021, total: 4 }, { year: 2023, total: 6 }], 300, 120);
   assert.equal(d, "M0,120L150,96L200,48L300,0");
 });
 
-test("copy has no dashes, emojis or space wording", () => {
+test("copy has no dashes, emojis or the 3D figure's name", () => {
   const all = JSON.stringify([home, site, projects]);
   assert.doesNotMatch(all, /[–—]|\p{Extended_Pictographic}/u);
-  assert.doesNotMatch(all, /nova|astronaut|orbit|galaxy|cosmic/i);
+  assert.doesNotMatch(all, /\bnova\b/i);
 });
 
 test("only Dymatize has no link", () => {
