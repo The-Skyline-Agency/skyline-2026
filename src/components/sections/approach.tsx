@@ -79,7 +79,7 @@ export function Approach({ steps, telemetry, chart }: Props) {
   return (
     <section ref={section} id={steps[0].id} data-nav="light" className="relative bg-black text-white film:h-[500svh]">
       {runs && steps.slice(1).map(({ id }, i) => <div key={id} id={id} style={{ top: `${(i + 1) * 100}svh` }} className="absolute" />)}
-      <div className="film:sticky film:top-0 film:h-svh film:overflow-clip">
+      <div className="film:sticky film:top-0 film:h-lvh film:overflow-clip">
         {steps.map((step, i) => {
           const look = looks[i];
           const shown = active === i;
@@ -104,7 +104,7 @@ export function Approach({ steps, telemetry, chart }: Props) {
                 data-shown={shown}
                 data-past={i < active}
                 onFocus={(event) => runs && bringOn(section.current!, i, event)}
-                className={`group/step relative z-10 flex min-h-svh flex-col px-page pt-[100px] pb-10 film:absolute film:inset-0 ${look.text} ${shown ? "" : "film:pointer-events-none"}`}
+                className={`group/step relative z-10 flex min-h-svh flex-col px-page pt-[100px] pb-10 film:absolute film:inset-x-0 film:top-0 film:h-svh ${look.text} ${shown ? "" : "film:pointer-events-none"}`}
               >
                 <div style={order(0)} className={`flex gap-1.5 ${rise}`}>
                   {step.tags.map((tag) => (

@@ -84,7 +84,7 @@ const LAYER_BEHIND = "1";
 const LAYER_FRONT = "40";
 /** Clicks on these never start a trick: they do their own thing. */
 const INTERACTIVE =
-  "a, button, input, select, textarea, label, [role='button']";
+  "a, button, input, select, textarea, label, summary, [role='button']";
 
 /** A damped spring for one animated value: lags its target and overshoots a little. */
 type Spring = { value: number; velocity: number };

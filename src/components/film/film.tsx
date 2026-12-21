@@ -26,9 +26,13 @@ type Props = {
 };
 
 const SCROLL = FILM_HEIGHT - 1; // viewports the stage stays pinned for
-const beat = "relative min-h-svh overflow-hidden film:static film:overflow-visible";
-const layer = "relative flex min-h-svh px-page pt-[100px] pb-6 film:pointer-events-none film:absolute film:inset-0 film:z-30 md:pb-8";
-const waiting = "film:opacity-0"; // until the timeline takes over
+const BEAT = "relative min-h-svh overflow-hidden film:static film:overflow-visible";
+// The stage fills the large viewport (no gap when mobile toolbars collapse); text keeps to the small one, so none of it sits under a toolbar.
+const LAYER = "relative flex min-h-svh px-page pt-[100px] pb-6 film:pointer-events-none film:absolute film:inset-x-0 film:top-0 film:h-svh film:z-30 md:pb-8";
+const WAITING = "film:opacity-0"; // until the timeline takes over
+// Phones: the slides scroll by as plain blocks, a screen or more each, over the pinned stars and Nova.
+const FLOW_BEAT = "relative min-h-lvh";
+const FLOW_LAYER = "relative flex min-h-lvh px-page pt-[100px] pb-24 [text-shadow:0_1px_14px_rgb(13_14_19/0.85)]"; // readable where Nova floats behind
 // Nova at full size stands about this share of the screen high. Through the porthole he fills this share of the glass.
 const NOVA_TALL = 0.55;
 const NOVA_IN_GLASS = 0.7;
@@ -42,6 +46,9 @@ const TRICK_BUTTONS = [
   { trick: "barrelRoll", label: "Barrel roll" },
   { trick: "spin", label: "Spin" },
 ] as const;
+const playTrick = (trick: (typeof TRICK_BUTTONS)[number]["trick"]) => window.dispatchEvent(new CustomEvent("nova:trick", { detail: trick }));
+const trickButton =
+  "text-label h-7 rounded-[6px] border border-white/25 bg-night/40 px-2.5 text-[0.6875rem] text-white backdrop-blur-sm transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 active:scale-[0.97]";
 
 /**
  * The opening: a fly-through of a space station that follows the scroll and leaves through a porthole, then two slides on a star field.
@@ -57,6 +64,12 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
   const aurora = useRef<HTMLVideoElement>(null);
   const runs = useMedia(FILM_QUERY);
   const wide = useMedia("(min-width: 1000px)");
+  // Phones keep the fly-through and Nova pinned, but scroll the slides by like any page: no cross-fades, no text on top of text.
+  const tablet = useMedia("(min-width: 768px)");
+  const flow = runs && !tablet;
+  const beat = flow ? FLOW_BEAT : BEAT;
+  const layer = flow ? FLOW_LAYER : LAYER;
+  const waiting = flow ? "" : WAITING;
   const set = wide ? "desktop" : "phone";
   const [near, setNear] = useState(0); // 0: stone only, 1: first slide, 2: both, 3: second
 
@@ -92,10 +105,15 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
         const { x, y, grow, spin } = stone.dataset;
         on(BEATS.stonesOut, stone, { x: 0, y: 0, scale: 1, rotate: 0 }, { x: `${x}vw`, y: `${y}vh`, scale: Number(grow), rotate: Number(spin), ease: "power1.in" });
       }
-      on(BEATS.visionIn, find("[data-vision]"), { opacity: 0, y: 40 }, { opacity: 1, y: 0 });
-      on(BEATS.visionOut, find("[data-vision]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40 });
+      on(BEATS.visionIn, find("[data-tricks]"), { opacity: 0 }, { opacity: 1 });
+      line.set(find("[data-tricks]"), { pointerEvents: "auto" }, BEATS.visionIn[0]);
       // Only matters if the frames never arrive: the still gives way to the stars.
       on([2.25, 2.4], find("[data-testid=poster]"), { opacity: 1 }, { opacity: 0 });
+      line.set({}, {}, SCROLL);
+      if (flow) return; // the slides scroll by on their own
+
+      on(BEATS.visionIn, find("[data-vision]"), { opacity: 0, y: 40 }, { opacity: 1, y: 0 });
+      on(BEATS.visionOut, find("[data-vision]"), { opacity: 1, y: 0 }, { opacity: 0, y: -40 });
 
       on(BEATS.worldOneIn, find("[data-one]"), { opacity: 0, y: 40 }, { opacity: 1, y: 0 });
       line.fromTo(find("[data-word]"), { opacity: 0.35 }, { opacity: 1, duration: 0.05, stagger: 0.007 }, 3.09);
@@ -107,11 +125,8 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
       on(BEATS.worldTwoIn, find("[data-two]"), { y: 60 }, { y: 0 });
       on(BEATS.worldTwoIn, find("[data-two] h2, [data-two] figure, [data-two] [data-row]"), { opacity: 0 }, { opacity: 1 });
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 3.75);
-      on(BEATS.visionIn, find("[data-tricks]"), { opacity: 0 }, { opacity: 1 });
-      line.set(find("[data-tricks]"), { pointerEvents: "auto" }, BEATS.visionIn[0]);
-      line.set({}, {}, SCROLL);
     },
-    { scope: section, dependencies: [runs, wide], revertOnUpdate: true },
+    { scope: section, dependencies: [runs, wide, flow], revertOnUpdate: true },
   );
 
   useStageAnchor(runs, ["capabilities"]);
@@ -122,17 +137,75 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
     return () => void delete el.dataset.ready;
   }, [runs, set]);
 
+  const slides = (
+    <>
+    <div data-beat="vision" className={beat}>
+      <div data-vision className={`${layer} ${waiting} flex-col items-center justify-center text-center`}>
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_52%,rgb(13_14_19/0.74),rgb(13_14_19/0.45)_55%,transparent)]" />
+        <div className="relative flex flex-col items-center">
+          <Tag>{vision.tag}</Tag>
+          <h2 className="text-vision mt-6 max-w-[14ch]">{vision.title}</h2>
+          <p className="text-lead mt-6">
+            {vision.text.map((line) => (
+              <span key={line} className="md:block">
+                {line}{" "}
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div data-beat="world-one" className={beat}>
+      <div data-one className={`${layer} ${waiting} flex-col md:justify-between`}>
+        <p className="text-label hidden md:block">
+          {worldOne.label.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </p>
+        <div className="md:max-w-[38rem]">
+          <h2 className="text-vision max-w-[12ch]">{worldOne.title}</h2>
+          <p className="text-lead mt-5 max-w-[36ch] leading-[1.1]">
+            {worldOne.text.split(" ").map((word, i) => (
+              <span key={i} data-word>
+                {word}{" "}
+              </span>
+            ))}
+          </p>
+        </div>
+        <Hotspots items={worldOne.hotspots} stacked={flow} className={flow ? "mt-10" : ""} />
+      </div>
+    </div>
+
+    <div data-beat="world-two" id={runs && !flow ? undefined : "capabilities"} className={beat}>
+      {/* Wide screens: a smaller title left of centre with an arrow before it, the client mix card below it, the list beside him right of centre. */}
+      <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:block`} onFocus={(event) => runs && !flow && bringOn(section.current!, 4.1, event)}>
+        <h2 className="text-vision max-w-[12ch] md:absolute md:top-[19%] md:left-[21%] md:max-w-[17ch] md:text-[clamp(2rem,2.5vw,3rem)] md:leading-[1.05] md:tracking-[-0.03em]">
+          <svg aria-hidden viewBox="0 0 12 12" className="absolute top-[0.3em] -left-[1.1em] hidden size-[0.5em] fill-none stroke-current stroke-[1.25] md:block">
+            <path d="M1 11 11 1M3.5 1H11v7.5" />
+          </svg>
+          {worldTwo.title}
+        </h2>
+        <SplitCard {...worldTwo.mix} className="hidden md:absolute md:top-[54%] md:left-[13%] md:block md:w-[clamp(280px,22vw,380px)]" />
+        <Accordion id="capabilities" items={worldTwo.services} className="w-full md:absolute md:top-[38%] md:left-[53%] md:w-[29vw] md:max-w-[36rem]" />
+      </div>
+    </div>
+    </>
+  );
+
   const landscape = near === 0 ? "film:invisible" : ""; // or it would show through while the stone fades up
 
   return (
-    <section ref={section} id="film" data-nav="light" className="relative bg-night text-white film:h-[645svh]">
+    <section ref={section} id="film" data-nav="light" className={`relative bg-night text-white ${flow ? "" : "film:h-[645svh]"}`}>
       <Preloader waitFor="[data-testid=poster]" />
-      {runs && <div id="capabilities" className="absolute top-[405svh]" />}
-      <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-svh film:overflow-clip">
+      {runs && !flow && <div id="capabilities" className="absolute top-[405svh]" />}
+      <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-lvh film:overflow-clip">
         {/* Space over Earth's lit limb, under one star field lifted by the scroll. First, so it paints under the stacked beats too. */}
         <div className={`absolute inset-0 film:z-0 ${landscape}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a full-bleed backdrop, already compressed */}
-          <img src="/media/earth-limb.webp" alt="" loading="lazy" className="absolute inset-x-0 top-0 h-svh w-full object-cover object-bottom" />
+          <img src="/media/earth-limb.webp" alt="" loading="lazy" className="absolute inset-x-0 top-0 h-lvh w-full object-cover object-bottom" />
           <Starfield active={!runs || near >= 1} className="absolute inset-0" />
         </div>
         <div data-beat="hero" className={beat}>
@@ -195,79 +268,45 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           </div>
         </div>
 
-        <div data-beat="vision" className={beat}>
-          <div data-vision className={`${layer} ${waiting} flex-col items-center justify-center text-center`}>
-            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_52%,rgb(13_14_19/0.74),rgb(13_14_19/0.45)_55%,transparent)]" />
-            <div className="relative flex flex-col items-center">
-              <Tag>{vision.tag}</Tag>
-              <h2 className="text-vision mt-6 max-w-[14ch]">{vision.title}</h2>
-              <p className="text-lead mt-6">
-                {vision.text.map((line) => (
-                  <span key={line} className="md:block">
-                    {line}{" "}
-                  </span>
-                ))}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div data-beat="world-one" className={beat}>
-          <div data-one className={`${layer} ${waiting} flex-col md:justify-between`}>
-            <p className="text-label hidden md:block">
-              {worldOne.label.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-            </p>
-            <div className="md:max-w-[38rem]">
-              <h2 className="text-vision max-w-[12ch]">{worldOne.title}</h2>
-              <p className="text-lead mt-5 max-w-[36ch] leading-[1.1]">
-                {worldOne.text.split(" ").map((word, i) => (
-                  <span key={i} data-word>
-                    {word}{" "}
-                  </span>
-                ))}
-              </p>
-            </div>
-            <Hotspots items={worldOne.hotspots} />
-          </div>
-        </div>
-
-        <div data-beat="world-two" id={runs ? undefined : "capabilities"} className={beat}>
-          {/* Wide screens: a smaller title left of centre with an arrow before it, the client mix card below it, the list beside him right of centre. */}
-          <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:block`} onFocus={(event) => runs && bringOn(section.current!, 4.1, event)}>
-            <h2 className="text-vision max-w-[12ch] md:absolute md:top-[19%] md:left-[21%] md:max-w-[17ch] md:text-[clamp(2rem,2.5vw,3rem)] md:leading-[1.05] md:tracking-[-0.03em]">
-              <svg aria-hidden viewBox="0 0 12 12" className="absolute top-[0.3em] -left-[1.1em] hidden size-[0.5em] fill-none stroke-current stroke-[1.25] md:block">
-                <path d="M1 11 11 1M3.5 1H11v7.5" />
-              </svg>
-              {worldTwo.title}
-            </h2>
-            <SplitCard {...worldTwo.mix} className="hidden md:absolute md:top-[54%] md:left-[13%] md:block md:w-[clamp(280px,22vw,380px)]" />
-            <Accordion id="capabilities" items={worldTwo.services} className="w-full md:absolute md:top-[38%] md:left-[53%] md:w-[29vw] md:max-w-[36rem]" />
-          </div>
-        </div>
+        {!flow && slides}
         {/* Only in the pinned film: stacked beats have no one screen for him to float over. He roams the middle 60% of wide screens. */}
-        <div data-tricks className={`absolute inset-x-0 bottom-6 z-30 hidden flex-col items-center gap-2.5 film:flex ${waiting} pointer-events-none md:bottom-8`}>
-          <p id="tricks-label" className="text-label text-[0.6875rem] text-white/60">
-            Control Nova: pick a trick
-          </p>
-          <div role="group" aria-labelledby="tricks-label" className="flex gap-1.5">
-            {TRICK_BUTTONS.map(({ trick, label }) => (
-              <button
-                key={trick}
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent("nova:trick", { detail: trick }))}
-                className="text-label h-7 rounded-[6px] border border-white/25 bg-night/40 px-2.5 text-[0.6875rem] text-white backdrop-blur-sm transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 active:scale-[0.97]"
-              >
-                {label}
-              </button>
-            ))}
+        {flow ? (
+          // Phones: one round button in the corner opens the tricks above it, so they never sit on the text scrolling by.
+          <details data-tricks className="group/tricks pointer-events-none absolute right-4 bottom-[calc(100lvh-100svh+1rem)] z-40 opacity-0">
+            <summary
+              aria-label="Control Nova"
+              className="grid size-12 cursor-pointer list-none place-items-center rounded-full border border-white/25 bg-night/60 text-white backdrop-blur-md transition-transform duration-150 ease-out active:scale-[0.94] [&::-webkit-details-marker]:hidden"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-[1.5] transition-transform duration-300 ease-out group-open/tricks:rotate-180">
+                <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4" />
+              </svg>
+            </summary>
+            <div role="group" aria-label="Nova tricks" className="absolute right-0 bottom-full mb-2 flex flex-col items-end gap-1.5">
+              {TRICK_BUTTONS.map(({ trick, label }) => (
+                <button key={trick} type="button" onClick={() => playTrick(trick)} className={trickButton}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </details>
+        ) : (
+          <div data-tricks className={`absolute inset-x-0 bottom-[calc(100lvh-100svh+1.5rem)] z-30 hidden flex-col items-center gap-2.5 film:flex ${waiting} pointer-events-none md:bottom-[calc(100lvh-100svh+2rem)]`}>
+            <p id="tricks-label" className="text-label text-[0.6875rem] text-white/60">
+              Control Nova: pick a trick
+            </p>
+            <div role="group" aria-labelledby="tricks-label" className="flex gap-1.5">
+              {TRICK_BUTTONS.map(({ trick, label }) => (
+                <button key={trick} type="button" onClick={() => playTrick(trick)} className={trickButton}>
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <DesertNova active={runs && near >= 1} region={near === 3 ? WORLD_TWO_BAND : undefined} className="absolute inset-y-0 inset-x-0 hidden film:block film:z-[5] md:inset-x-[20vw]" />
       </div>
+      {/* Phones: the slides come up from below once the porthole has opened (two screens into the fly-through), over the pinned stage. */}
+      {flow && <div className="relative z-30 mt-[200svh]">{slides}</div>}
     </section>
   );
 }

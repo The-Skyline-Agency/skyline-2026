@@ -11,7 +11,7 @@ type Props = { id: string; tag: string; title: string; cards: Card[] };
 export function Services({ id, tag, title, cards }: Props) {
   return (
     // Under the film it slides up over the last frame, which holds still (the film section keeps one spare viewport for it).
-    <section id={id} data-nav="dark" className="relative z-10 bg-white px-page py-24 film:-mt-[100svh] md:py-32">
+    <section id={id} data-nav="dark" className="relative z-10 bg-white px-page py-24 film:md:-mt-[100svh] md:py-32">
       <PixelEdge className="text-white" />
       <Reveal className="flex flex-col items-start gap-6">
         <Tag>{tag}</Tag>
