@@ -45,15 +45,15 @@ export function Nav({ items, talk }: Props) {
         <a href="#main" className="text-label sr-only rounded-[4px] bg-lilac px-3 py-2 text-night focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
           Skip to content
         </a>
-        <a href="#main" aria-label="Skyline, back to top" className="py-3">
+        <a href="#main" aria-label="Skyline, back to top" className="enter py-3 [--enter:150ms]">
           <Wordmark className="h-5 w-auto" />
         </a>
         <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">
-          <ul className="flex">
+          <ul className="enter flex [--enter:250ms]">
             {items.map((item) => (item.children ? <Dropdown key={item.label} item={item} tone={tone} /> : <TopLink key={item.label} item={item} />))}
           </ul>
         </nav>
-        <a href={talk.href} className="group text-label hidden items-center gap-3 py-3 md:flex">
+        <a href={talk.href} className="enter group text-label hidden items-center gap-3 py-3 [--enter:350ms] md:flex">
           {talk.label}
           <ArrowChip className="size-6 bg-lilac text-night" />
         </a>

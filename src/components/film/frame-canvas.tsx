@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef } from "react";
 import { coverRect, FRAMES, framePath, loadOrder, nearestLoaded, type FrameSet } from "@/lib/film";
+import { reportLoad } from "@/lib/load-progress";
 import { gsap } from "@/lib/motion";
 
 const DOWNLOADS = 6;
@@ -42,6 +43,9 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
 
     const tries = new Map<number, number>();
     const queue = loadOrder(FRAMES.first, FRAMES.last, FRAMES.step[set]);
+    const total = queue.length;
+    let givenUp = 0; // frames that failed every try still count as settled, so the preloader never waits on them
+    const settled = () => reportLoad("frames", (loaded.size + givenUp) / total);
     const download = async () => {
       for (let i = queue.shift(); i !== undefined && !stop.signal.aborted; i = queue.shift()) {
         try {
@@ -49,12 +53,17 @@ export function FrameCanvas({ ref, set, onDraw, className }: Props) {
           if (!response.ok) throw new Error(String(response.status));
           blobs.set(i, await response.blob());
           loaded.add(i);
+          settled();
         } catch {
           // Its neighbours cover for it. Tried again last, in case the connection dropped.
           const tried = (tries.get(i) ?? 0) + 1;
           tries.set(i, tried);
           await new Promise((resolve) => setTimeout(resolve, 500));
           if (tried < TRIES) queue.push(i);
+          else if (!stop.signal.aborted) {
+            givenUp++;
+            settled();
+          }
         }
       }
     };

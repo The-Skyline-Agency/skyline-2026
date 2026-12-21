@@ -33,6 +33,15 @@ const waiting = "film:opacity-0"; // until the timeline takes over
 const NOVA_TALL = 0.55;
 const NOVA_IN_GLASS = 0.7;
 const NOVA_FAR_BLUR = 2; // px on screen at the far end of the corridor
+/** On the services slide he keeps to the gap between the client mix card and the list (about 38% to 48% of the screen width), so neither hides him. */
+const WORLD_TWO_BAND: [number, number] = [0.3, 0.47];
+/** Buttons under the slides that make Nova play a trick (NovaStage listens for `nova:trick`). */
+const TRICK_BUTTONS = [
+  { trick: "backflip", label: "Backflip" },
+  { trick: "frontflip", label: "Frontflip" },
+  { trick: "barrelRoll", label: "Barrel roll" },
+  { trick: "spin", label: "Spin" },
+] as const;
 
 /**
  * The opening: a fly-through of a space station that follows the scroll and leaves through a porthole, then two slides on a star field.
@@ -98,6 +107,8 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
       on(BEATS.worldTwoIn, find("[data-two]"), { y: 60 }, { y: 0 });
       on(BEATS.worldTwoIn, find("[data-two] h2, [data-two] figure, [data-two] [data-row]"), { opacity: 0 }, { opacity: 1 });
       line.set(find("[data-two]"), { pointerEvents: "auto" }, 3.75);
+      on(BEATS.visionIn, find("[data-tricks]"), { opacity: 0 }, { opacity: 1 });
+      line.set(find("[data-tricks]"), { pointerEvents: "auto" }, BEATS.visionIn[0]);
       line.set({}, {}, SCROLL);
     },
     { scope: section, dependencies: [runs, wide], revertOnUpdate: true },
@@ -125,7 +136,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           <Starfield active={!runs || near >= 1} className="absolute inset-0" />
         </div>
         <div data-beat="hero" className={beat}>
-          <div className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
+          <div data-after-load className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
             <picture className="block size-full">
               {/* Short windows do not run the film. The wide still leaves the headline clear there. */}
               <source media="(min-width: 1000px), (max-height: 599px)" srcSet="/film/desktop/poster.webp" />
@@ -171,15 +182,15 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
           <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-night from-30% to-transparent md:hidden" />
-            <Trackers items={hero.trackers} className="absolute inset-0 hidden film:block" />
+            <Trackers items={hero.trackers} className="enter absolute inset-0 hidden [--enter:900ms] film:block" />
             {/* Wide screens: the headline sits in the middle of the free height, the lead stays at the foot. */}
             <div className="relative md:my-auto">
-              <h1 className="text-display max-w-[10ch]">{hero.title}</h1>
-              <Button action={hero.action} variant="outline" className="mt-7 film:pointer-events-auto" />
+              <h1 className="enter text-display max-w-[10ch] [--enter:300ms]">{hero.title}</h1>
+              <Button action={hero.action} variant="outline" className="enter mt-7 [--enter:500ms] film:pointer-events-auto" />
             </div>
             <div className="relative flex items-end justify-between gap-10">
-              <p className="text-lead max-w-[25ch] md:max-w-[30ch] md:text-[1.25rem] md:leading-[1.15]">{hero.lead}</p>
-              <p className="text-label hidden md:block">{hero.cue}</p>
+              <p className="enter text-lead max-w-[25ch] [--enter:600ms] md:max-w-[30ch] md:text-[1.25rem] md:leading-[1.15]">{hero.lead}</p>
+              <p className="enter text-label hidden [--enter:750ms] md:block">{hero.cue}</p>
             </div>
           </div>
         </div>
@@ -238,7 +249,24 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           </div>
         </div>
         {/* Only in the pinned film: stacked beats have no one screen for him to float over. He roams the middle 60% of wide screens. */}
-        <DesertNova active={runs && near >= 1} className="absolute inset-y-0 inset-x-0 hidden film:block film:z-[5] md:inset-x-[20vw]" />
+        <div data-tricks className={`absolute inset-x-0 bottom-6 z-30 hidden flex-col items-center gap-2.5 film:flex ${waiting} pointer-events-none md:bottom-8`}>
+          <p id="tricks-label" className="text-label text-[0.6875rem] text-white/60">
+            Control Nova: pick a trick
+          </p>
+          <div role="group" aria-labelledby="tricks-label" className="flex gap-1.5">
+            {TRICK_BUTTONS.map(({ trick, label }) => (
+              <button
+                key={trick}
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("nova:trick", { detail: trick }))}
+                className="text-label h-7 rounded-[6px] border border-white/25 bg-night/40 px-2.5 text-[0.6875rem] text-white backdrop-blur-sm transition-[background-color,transform] duration-150 ease-out hover:bg-white/10 active:scale-[0.97]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <DesertNova active={runs && near >= 1} region={near === 3 ? WORLD_TWO_BAND : undefined} className="absolute inset-y-0 inset-x-0 hidden film:block film:z-[5] md:inset-x-[20vw]" />
       </div>
     </section>
   );

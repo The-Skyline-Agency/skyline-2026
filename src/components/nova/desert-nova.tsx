@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { reportLoad } from "@/lib/load-progress";
 import { useMedia } from "@/lib/use-media";
 
 const NovaStage = dynamic(() => import("./nova-stage"), { ssr: false });
@@ -22,7 +23,12 @@ type Props = {
   /** Whether his part of the page is up: the scene loads with the page and draws only while this is true and he is on screen */
   active: boolean;
   className?: string;
+  /** Horizontal band his centre keeps to, as fractions of the box width (default: the middle 20%) */
+  region?: [number, number];
 };
+
+/** Keeps him in the middle of the box: his centre stays about 45% to 55% of the height (he is half the box tall). */
+const CENTRE = (height: number) => ({ insetTop: height * 0.35, insetBottom: height * 0.4 });
 
 /**
  * Nova, the rigged 3D astronaut, adrift over the whole screen: already afloat
@@ -30,7 +36,7 @@ type Props = {
  * Left out with reduced motion, without WebGL 2 or WebAssembly, or if the
  * scene fails.
  */
-export function DesertNova({ active, className = "" }: Props) {
+export function DesertNova({ active, className = "", region = [0.4, 0.6] }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const fine = useMedia("(pointer: fine)");
@@ -56,13 +62,14 @@ export function DesertNova({ active, className = "" }: Props) {
 
   function fail(reason: string) {
     console.info(`[nova] left out: ${reason}`);
+    reportLoad("nova", 1); // nothing more to wait for
     setFailed(true);
   }
 
   const live = !reduced && !failed && height > 0;
   return (
     <div ref={root} data-nova data-testid="nova" aria-hidden className={`pointer-events-none ${className}`}>
-      {live && <NovaStage mode="box" height={height} follow={fine} entrance={false} paused={!up} onFail={fail} />}
+      {live && <NovaStage mode="box" height={height} {...CENTRE(height)} region={region} follow={fine} entrance={false} paused={!up} onLoaded={() => reportLoad("nova", 1)} onFail={fail} />}
     </div>
   );
 }

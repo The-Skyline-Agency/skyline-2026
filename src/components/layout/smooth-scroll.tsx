@@ -16,7 +16,15 @@ export function SmoothScroll() {
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
+    // Held while the preloader covers the page (it sets data-loading on <html> and says when it lifts).
+    if ("loading" in document.documentElement.dataset) lenis.stop();
+    const hold = () => lenis.stop();
+    const release = () => lenis.start();
+    window.addEventListener("loading:start", hold);
+    window.addEventListener("loading:end", release);
     return () => {
+      window.removeEventListener("loading:start", hold);
+      window.removeEventListener("loading:end", release);
       gsap.ticker.remove(tick);
       lenis.destroy();
     };

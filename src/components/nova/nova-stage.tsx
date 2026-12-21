@@ -300,6 +300,8 @@ function Nova({
     previous: null as TrickName | null,
     playing: false,
     run: 0,
+    /** Asked for while another trick played: runs once that one ends (the latest ask wins) */
+    queued: null as TrickName | null,
   });
   const startedAt = useRef<number | null>(null);
   const clockTime = useRef(0);
@@ -375,8 +377,12 @@ function Nova({
     trackPointer();
     if (mode === "page") trackTilt();
     const clock = trickClock.current;
-    // Plays a trick now, cutting short the one in progress.
+    // Plays a trick now, or queues it if one is playing: cutting a trick short sped him up to catch the next.
     const start = (name: TrickName) => {
+      if (clock.playing) {
+        clock.queued = name;
+        return;
+      }
       const run = ++clock.run;
       clock.playing = true;
       clock.previous = name;
@@ -752,17 +758,19 @@ function Nova({
     if (m.landing > 0.02 && clock.playing && !e.active) {
       clock.run++;
       clock.playing = false;
+      clock.queued = null;
       settleTricks(s, 0.3);
     }
     if (
       m.entered &&
       m.landing <= 0.02 &&
       !clock.playing &&
-      time > clock.nextAt
+      (clock.queued || time > clock.nextAt)
     ) {
       const run = ++clock.run;
       clock.playing = true;
-      clock.previous = nextTrick(clock.previous);
+      clock.previous = clock.queued ?? nextTrick(clock.previous);
+      clock.queued = null;
       playTrick(clock.previous, s).then(() => {
         if (run !== clock.run) return;
         clock.playing = false;

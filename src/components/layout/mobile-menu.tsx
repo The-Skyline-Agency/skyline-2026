@@ -33,7 +33,7 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
 
   return (
     <div className="md:hidden">
-      <button type="button" onClick={open} className="text-label h-10 rounded-[8px] bg-lilac px-4 text-night active:scale-[0.97]">
+      <button type="button" onClick={open} className="enter text-label h-10 rounded-[8px] bg-lilac px-4 text-night [--enter:350ms] active:scale-[0.97]">
         Menu
       </button>
       <dialog
