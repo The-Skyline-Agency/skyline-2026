@@ -6,7 +6,7 @@ import { Tag } from "@/components/ui/tag";
 import { SplitCard } from "@/components/ui/split-card";
 import type { Action } from "@/content/types";
 import { BEATS, FILM_HEIGHT, FILM_QUERY, frameAt, hatchOnScreen } from "@/lib/film";
-import { gsap, useGSAP } from "@/lib/motion";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { bringOn, useStageAnchor } from "@/lib/scroll";
 import { useMedia } from "@/lib/use-media";
 import { Accordion } from "./accordion";
@@ -131,6 +131,11 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
 
   useStageAnchor(runs, ["capabilities"]);
 
+  // Phones lay the slides out after hydration, which moves everything below; triggers further down the page must measure again.
+  useEffect(() => {
+    if (runs) ScrollTrigger.refresh();
+  }, [runs, flow]);
+
   // The still stands in again until the next set of frames plays.
   useEffect(() => {
     const el = stage.current!;
@@ -198,7 +203,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
   const landscape = near === 0 ? "film:invisible" : ""; // or it would show through while the stone fades up
 
   return (
-    <section ref={section} id="film" data-nav="light" className={`relative bg-night text-white ${flow ? "" : "film:h-[645svh]"}`}>
+    <section ref={section} id="film" data-nav="light" className={`relative isolate bg-night text-white ${flow ? "" : "film:h-[645svh]"}`}>
       <Preloader waitFor="[data-testid=poster]" />
       {runs && !flow && <div id="capabilities" className="absolute top-[405svh]" />}
       <div ref={stage} data-testid="stage" data-set={set} data-frame="" className="group/stage relative film:sticky film:top-0 film:h-lvh film:overflow-clip">
@@ -306,8 +311,9 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
         )}
         <DesertNova active={runs && near >= 1} region={near === 3 ? WORLD_TWO_BAND : undefined} className="absolute inset-y-0 inset-x-0 hidden film:block film:z-[5] md:inset-x-[20vw]" />
       </div>
-      {/* Phones: the slides come up from below once the porthole has opened (two screens into the fly-through), over the pinned stage. */}
-      {flow && <div className="relative z-30 mt-[200svh]">{slides}</div>}
+      {/* Phones: the slides come up from below once the porthole has opened (two screens into the fly-through), over the pinned stage.
+          The empty screen after them holds the stage while the next section slides over it. */}
+      {flow && <div className="relative z-30 mt-[200svh] pb-[100svh]">{slides}</div>}
     </section>
   );
 }
