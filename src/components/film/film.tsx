@@ -254,7 +254,8 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
           <div data-hero className={`${LAYER} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-night from-30% to-transparent md:hidden" />
+            {/* Runs past the text layer to the foot of the large viewport, or its edge shows once mobile toolbars collapse. */}
+            <div aria-hidden className="absolute inset-x-0 top-[calc(100svh-14rem)] bottom-[calc(100svh-100lvh)] bg-linear-to-t from-night from-30% to-transparent md:hidden" />
             <Trackers items={hero.trackers} className="enter absolute inset-0 hidden [--enter:900ms] film:block" />
             {/* Wide screens: the headline sits in the middle of the free height, the lead stays at the foot. */}
             <div className="relative md:my-auto">
