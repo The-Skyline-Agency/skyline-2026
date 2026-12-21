@@ -140,9 +140,9 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
   const slides = (
     <>
     <div data-beat="vision" className={beat}>
-      <div data-vision className={`${layer} ${waiting} flex-col items-center justify-center text-center`}>
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_52%,rgb(13_14_19/0.74),rgb(13_14_19/0.45)_55%,transparent)]" />
-        <div className="relative flex flex-col items-center">
+      <div data-vision className={`${layer} ${waiting} flex-col items-start justify-center text-left md:items-center md:text-center`}>
+        {!flow && <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_52%,rgb(13_14_19/0.74),rgb(13_14_19/0.45)_55%,transparent)]" />}
+        <div className="relative flex flex-col items-start md:items-center">
           <Tag>{vision.tag}</Tag>
           <h2 className="text-vision mt-6 max-w-[14ch]">{vision.title}</h2>
           <p className="text-lead mt-6">
@@ -181,7 +181,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
 
     <div data-beat="world-two" id={runs && !flow ? undefined : "capabilities"} className={beat}>
       {/* Wide screens: a smaller title left of centre with an arrow before it, the client mix card below it, the list beside him right of centre. */}
-      <div data-two className={`${layer} ${waiting} flex-col justify-between gap-6 md:block`} onFocus={(event) => runs && !flow && bringOn(section.current!, 4.1, event)}>
+      <div data-two className={`${layer} ${waiting} flex-col ${flow ? "gap-10" : "justify-between gap-6"} md:block`} onFocus={(event) => runs && !flow && bringOn(section.current!, 4.1, event)}>
         <h2 className="text-vision max-w-[12ch] md:absolute md:top-[19%] md:left-[21%] md:max-w-[17ch] md:text-[clamp(2rem,2.5vw,3rem)] md:leading-[1.05] md:tracking-[-0.03em]">
           <svg aria-hidden viewBox="0 0 12 12" className="absolute top-[0.3em] -left-[1.1em] hidden size-[0.5em] fill-none stroke-current stroke-[1.25] md:block">
             <path d="M1 11 11 1M3.5 1H11v7.5" />
@@ -208,7 +208,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
           <img src="/media/earth-limb.webp" alt="" loading="lazy" className="absolute inset-x-0 top-0 h-lvh w-full object-cover object-bottom" />
           <Starfield active={!runs || near >= 1} className="absolute inset-0" />
         </div>
-        <div data-beat="hero" className={beat}>
+        <div data-beat="hero" className={BEAT}>
           <div data-after-load className="absolute inset-0 film:z-10 film:[animation:stone-in_1.6s_var(--ease-text)_0.3s_backwards]">
             <picture className="block size-full">
               {/* Short windows do not run the film. The wide still leaves the headline clear there. */}
@@ -253,7 +253,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
             )}
           </div>
           <LooseStones className="hidden film:absolute film:inset-0 film:z-20 film:block" />
-          <div data-hero className={`${layer} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
+          <div data-hero className={`${LAYER} flex-col justify-between gap-8`} onFocus={(event) => runs && bringOn(section.current!, 0, event)}>
             <div aria-hidden className="absolute inset-x-0 bottom-0 h-56 bg-linear-to-t from-night from-30% to-transparent md:hidden" />
             <Trackers items={hero.trackers} className="enter absolute inset-0 hidden [--enter:900ms] film:block" />
             {/* Wide screens: the headline sits in the middle of the free height, the lead stays at the foot. */}
