@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const LILAC = "rgb(205, 180, 255)";
+const ACCENT = "rgb(195, 242, 107)";
 /** Puts the top of an element at the top of the window, plus some viewports. */
 const goTo = (page: Page, selector: string, viewports = 0) =>
   page.locator(selector).evaluate((el, v) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + v * innerHeight, behavior: "instant" }), viewports);
@@ -13,12 +13,12 @@ test.describe("services", () => {
     for (const card of await cards.all()) await expect(card).toHaveAttribute("href", "#capabilities");
   });
 
-  test("a lilac circle grows from the arrow to fill a card on hover and on keyboard focus", async ({ page, isMobile }) => {
+  test("an accent circle grows from the arrow to fill a card on hover and on keyboard focus", async ({ page, isMobile }) => {
     await page.goto("/");
     const cards = page.locator("#services a");
     await cards.first().scrollIntoViewIfNeeded();
     const fill = (i: number) => cards.nth(i).locator("[data-fill]");
-    await expect(fill(0)).toHaveCSS("background-color", LILAC);
+    await expect(fill(0)).toHaveCSS("background-color", ACCENT);
     await expect(fill(0)).toHaveCSS("clip-path", /^circle\(0px at/);
     if (!isMobile) {
       await cards.first().hover();
@@ -200,4 +200,86 @@ test.describe("pixel seams", () => {
       expect(await shown(page, id)).toBe(0);
     }
   });
+});
+
+test("client logos fly out around pinned words, and back in when the scroll turns", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-loading", /.*/, { timeout: 30_000 });
+  const section = page.locator("#clients");
+  const at = async (share: number) => {
+    await section.evaluate((el, share) => {
+      const top = el.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (el.clientHeight - innerHeight) * share, behavior: "instant" });
+    }, share);
+    await page.waitForTimeout(300);
+    return section.evaluate((el) => ({
+      words: Math.round(el.querySelector("h2")!.getBoundingClientRect().top),
+      out: [...el.querySelectorAll("[data-logo]")].flatMap((logo, i) => (Number(getComputedStyle(logo).opacity) > 0.1 ? [`${i}:${Math.round(logo.getBoundingClientRect().width)}`] : [])),
+    }));
+  };
+  expect((await at(0)).out).toEqual([]); // the words pin alone,
+  expect((await at(0.05)).out).toEqual([]); // and stay alone with the stars for a moment
+  const early = await at(0.3);
+  const late = await at(0.7);
+  expect(early.out.length).toBeGreaterThan(2);
+  expect(late.words).toBe(early.words);
+  expect(late.out).not.toEqual(early.out);
+  expect(await at(0.3)).toEqual(early);
+});
+
+test.describe("client logos with reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("are a plain grid with every logo named", async ({ page }) => {
+    await page.goto("/");
+    const logos = page.locator("#clients [data-logo]");
+    await expect(logos).toHaveCount(37);
+    for (const logo of await logos.all()) await expect(logo).toHaveCSS("opacity", "1");
+    await expect(page.locator("#clients img:not([alt]), #clients img[alt='']")).toHaveCount(0);
+  });
+});
+
+test("the stars behind the logos fade in until the words pin, and out once they let go", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-loading", /.*/, { timeout: 30_000 });
+  const glow = async (edge: "top" | "bottom", screens: number) => {
+    await page.locator("#clients").evaluate((el, [edge, screens]) => {
+      const box = el.getBoundingClientRect();
+      scrollTo({ top: scrollY + (edge === "top" ? box.top : box.bottom - innerHeight) + Number(screens) * innerHeight, behavior: "instant" });
+    }, [edge, screens]);
+    await page.waitForTimeout(300);
+    return Number(await page.locator("[data-stars]").evaluate((el) => getComputedStyle(el).opacity));
+  };
+  expect(await glow("top", -0.75)).toBe(0);
+  expect(await glow("top", -0.35)).toBeCloseTo(0.25, 1);
+  expect(await glow("top", 0)).toBeCloseTo(1, 1);
+  expect(await glow("bottom", -1)).toBe(1);
+  expect(await glow("bottom", 0.3)).toBeCloseTo(0.5, 1);
+  expect(await glow("bottom", 0.7)).toBe(0);
+  expect(await glow("top", 1)).toBe(1); // and back again
+});
+
+test("the footer logo is particles: the mouse opens a hole, and they come back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no mouse");
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-loading", /.*/, { timeout: 30_000 });
+  const logo = page.getByTestId("particle-wordmark");
+  await expect(logo.getByRole("img", { name: "Skyline" })).toHaveCount(1);
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.waitForTimeout(500);
+  const box = (await logo.boundingBox())!;
+  // On the L's stem
+  const spot = { x: box.width * 0.5, y: box.height * 0.5 };
+  const ink = () =>
+    logo.locator("canvas").evaluate((el: HTMLCanvasElement, { x, y }) => {
+      const canvas = el.getBoundingClientRect();
+      const logo = el.parentElement!.getBoundingClientRect();
+      const scale = el.width / canvas.width;
+      const { data } = el.getContext("2d")!.getImageData((logo.left - canvas.left + x - 20) * scale, (logo.top - canvas.top + y - 20) * scale, 40 * scale, 40 * scale);
+      return data.filter((value, i) => i % 4 === 3 && value > 60).length;
+    }, spot);
+  expect(await ink()).toBeGreaterThan(200);
+  await page.mouse.move(box.x + spot.x, box.y + spot.y, { steps: 5 });
+  await expect.poll(ink).toBeLessThan(20);
+  await page.mouse.move(5, 5);
+  await expect.poll(ink).toBeGreaterThan(200);
 });

@@ -32,8 +32,8 @@ export function ProjectCard({ project, layout }: Props) {
       </div>
       <div className={`flex grow flex-col justify-between ${style.body}`}>
         <div className="flex items-start justify-between gap-4">
-          <p className="text-label rounded-[4px] bg-lilac px-2 py-1.5">{name}</p>
-          {href && <ArrowChip className="size-9 bg-night text-lilac" />}
+          <p className="text-label rounded-[4px] bg-accent px-2 py-1.5">{name}</p>
+          {href && <ArrowChip className="size-9 bg-night text-accent" />}
         </div>
         <div>
           <h3 className="text-card">{title}</h3>

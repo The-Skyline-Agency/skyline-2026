@@ -29,17 +29,17 @@ export function ChartCard({ title, label, figure, points, footer, className = ""
       <p className="mt-5 text-[3rem] leading-[0.8] font-medium tracking-[-0.05em] md:text-[3.5rem] short:mt-3 md:low:mt-4 md:low:text-[3rem]">{figure}</p>
       <div className="relative mt-6 film:short:hidden md:mt-10 md:low:mt-8">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={points.map((p) => `${p.year}: ${p.total}`).join(", ")} className="w-full overflow-visible">
-          <path d={`${line}V${H}H0Z`} className="fill-lilac/15" />
-          <path d={line} className="fill-none stroke-lilac stroke-2" />
+          <path d={`${line}V${H}H0Z`} className="fill-accent/15" />
+          <path d={line} className="fill-none stroke-accent stroke-2" />
           {placed.map(({ year, x, y }) => (
-            <circle key={year} cx={x} cy={y} r={year === before.year ? 5 : 3.5} className={year === before.year ? "fill-lilac drop-shadow-[0_0_8px_#cdb4ff]" : "fill-white"} />
+            <circle key={year} cx={x} cy={y} r={year === before.year ? 5 : 3.5} className={year === before.year ? "fill-accent drop-shadow-[0_0_8px_#c3f26b]" : "fill-white"} />
           ))}
         </svg>
-        <span aria-hidden style={at(before.x, before.y)} className="text-label absolute hidden -translate-x-1/2 translate-y-3 rounded-[4px] bg-lilac px-2 py-1 text-[0.75rem] whitespace-nowrap text-night md:block">
+        <span aria-hidden style={at(before.x, before.y)} className="text-label absolute hidden -translate-x-1/2 translate-y-3 rounded-[4px] bg-accent px-2 py-1 text-[0.75rem] whitespace-nowrap text-night md:block">
           {before.total} by {before.year}
         </span>
         <span aria-hidden style={at(last.x, last.y)} className="text-label absolute hidden -translate-x-full -translate-y-[calc(100%+12px)] items-center gap-2 rounded-[6px] bg-white px-2.5 py-1.5 text-[0.75rem] whitespace-nowrap text-night shadow-[0_10px_30px_rgb(0_0_0/0.35)] md:flex">
-          <span className="size-2.5 rounded-[2px] bg-lilac" />+{last.total - before.total} in {last.year}
+          <span className="size-2.5 rounded-[2px] bg-accent" />+{last.total - before.total} in {last.year}
         </span>
         <div aria-hidden className="text-label relative mt-2 h-4 text-[0.75rem] text-white/60">
           {placed.map(({ year, x }, i) => (

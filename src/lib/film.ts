@@ -14,9 +14,8 @@ export const BEATS = {
   /** The fly-through. The slides wait until it has left the station. */
   stone: [0, 2.4],
   heroOut: [0.015, 0.33],
-  /** The aurora loop plays over the first frame only: it is gone before the frames move. */
-  auroraOut: [0, 0.015],
-  stonesOut: [0, 0.6],
+  /** The sharp still and the light on it (aurora shimmer, sun glint) cover the first frame only: they are gone before the frames move. */
+  restOut: [0, 0.015],
   /** The frames are empty by now; this only clears the canvas off the stars and Nova */
   loopOut: [2.4, 2.5],
   visionIn: [2.42, 2.55],

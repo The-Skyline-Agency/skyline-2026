@@ -123,7 +123,7 @@ test("the slides sit on near-black, with space over Earth's limb behind the star
 
 test("both slides float on the scroll-driven starfield, with no landscape video", async ({ page }) => {
   await page.goto("/");
-  const stars = page.getByTestId("starfield");
+  const stars = page.locator("#film").getByTestId("starfield");
   const picture = () => stars.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   await goTo(page, 3.25);
   await expect(stars).toBeVisible();
@@ -193,4 +193,20 @@ test.describe("with reduced motion", () => {
     await page.goto("/");
     await expect(page.getByTestId("nova").locator("canvas, img")).toHaveCount(0);
   });
+});
+
+test("Take flight and both scroll cues fly to the next slide, then leave the reader to scroll", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-loading", /.*/, { timeout: 30_000 });
+  for (const [button, slide] of [["Take flight", "vision"], ["Continue", "world-one"], ["Continue", "capabilities"]]) {
+    const from = button === "Continue" && slide === "world-one" ? "[data-beat=vision]" : slide === "capabilities" ? "[data-beat=world-one]" : "body";
+    await page.locator(from).getByRole("link", { name: button }).click();
+    await expect(page.locator(slide === "capabilities" ? "#capabilities" : `[data-beat=${slide}] h2`).first()).toBeInViewport({ timeout: 12_000 });
+    await expect(async () => {
+      const y = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(200);
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+      expect(y).toBeGreaterThan(0);
+    }).toPass({ timeout: 12_000 });
+  }
 });

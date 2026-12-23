@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Props = { items: { title: string; text: string }[]; id: string; className?: string };
 
-/** Numbered glass rows, one open at a time, all closed at first. The open row turns lilac. */
+/** Numbered glass rows, one open at a time, all closed at first. The open row turns accent. */
 export function Accordion({ items, id, className = "" }: Props) {
   const [open, setOpen] = useState<number | null>(null);
   return (
@@ -12,7 +12,7 @@ export function Accordion({ items, id, className = "" }: Props) {
       {items.map(({ title, text }, i) => {
         const isOpen = open === i;
         return (
-          <div key={title} data-row className={`rounded-[8px] backdrop-blur-[12px] transition-colors duration-300 ${isOpen ? "bg-lilac text-night" : "bg-white/10 text-white ring-1 ring-white/15 ring-inset hover:bg-white/16"}`}>
+          <div key={title} data-row className={`rounded-[8px] backdrop-blur-[12px] transition-colors duration-300 ${isOpen ? "bg-accent text-night" : "bg-white/10 text-white ring-1 ring-white/15 ring-inset hover:bg-white/16"}`}>
             <h3>
               <button
                 type="button"

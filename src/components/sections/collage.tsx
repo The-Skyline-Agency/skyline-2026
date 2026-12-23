@@ -36,7 +36,7 @@ const places = {
   ],
   stats: [
     { at: "md:left-[21%] md:top-[21%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-25, 40], tone: "bg-night text-white" },
-    { at: "md:left-[70%] md:top-[32%] md:w-[12%] aspect-square", from: [20, 55], tone: "bg-lilac text-night" },
+    { at: "md:left-[70%] md:top-[32%] md:w-[12%] aspect-square", from: [20, 55], tone: "bg-accent text-night" },
     { at: "md:left-[25%] md:top-[70%] md:w-[11%] aspect-square md:aspect-[4/5]", from: [-10, 60], tone: "bg-ink text-white" },
   ],
 };

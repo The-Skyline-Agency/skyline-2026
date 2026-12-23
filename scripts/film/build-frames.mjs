@@ -2,7 +2,7 @@
 //   node scripts/film/build-frames.mjs [desktop | phone]
 // Needs ffmpeg, assets/film/flythrough.mov (the Seedance take, HD finish) and assets/film/flythrough-bridge.mov
 // (the regenerated hatch move). See docs/storyboard/flythrough-script.md.
-// Writes public/film/{desktop,phone}/001.webp to 243.webp and both poster.webp (frame 001).
+// Writes public/film/{desktop,phone}/001.webp to 243.webp and both poster.webp (assets/stills/station.jpg).
 // The take ends by flying out through a porthole whose glass is dark, then chroma green with tracking crosses.
 // That glass is cut out of the alpha from frame 161, where it first shows past a cup (hatch.mjs, while things still
 // pass in front of it), so the stars and Nova behind the canvas show through it. The last frame is empty.
@@ -94,6 +94,15 @@ async function picture(name, frame) {
   return name === "desktop" ? image : image.extract({ left: 656, top: 0, width: 608, height: 1080 });
 }
 
+/**
+ * The still at rest, from the picture the take started from (2720 x 1530), which is sharper than any frame of it.
+ * The take opens a touch wider than that picture, so its edges are trimmed until the station sits where frame 1 has it.
+ */
+function poster(name) {
+  const image = sharp("assets/stills/station.jpg").extract({ left: 7, top: 6, width: 2705, height: 1517 });
+  return (name === "desktop" ? image : image.extract({ left: 924, top: 0, width: 857, height: 1517 })).webp({ quality: 86, effort: 6 });
+}
+
 async function build(name, quality) {
   const dir = `public/film/${name}`;
   for (const f of readdirSync(dir)) if (/^\d{3}\.webp$/.test(f)) rmSync(join(dir, f));
@@ -103,7 +112,7 @@ async function build(name, quality) {
     await (await picture(name, frame)).webp({ quality, alphaQuality: 100, effort: 5 }).toFile(file);
     size += statSync(file).size;
   }
-  await (await picture(name, 1)).webp({ quality }).toFile(join(dir, "poster.webp"));
+  await poster(name).toFile(join(dir, "poster.webp"));
   return size;
 }
 

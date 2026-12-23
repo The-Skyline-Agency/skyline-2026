@@ -2,7 +2,7 @@
 
 @theme {
   --color-night: #0d0e13;
-  --color-lilac: #cdb4ff;
+  --color-accent: #c3f26b;
   --color-paper: #f5f4f2;
   --color-ink: #0f0f0f;
   --color-grey: #e0e0e0;
@@ -19,7 +19,6 @@
 
   --ease-text: cubic-bezier(0.38, 0, 0.35, 1);
   --ease-panel: cubic-bezier(0.65, 0, 0.39, 1);
-  --ease-scan: cubic-bezier(0.57, 0, 0.42, 1); /* the hero squares glide */
   --ease-fill: cubic-bezier(0.73, 0, 0.32, 1); /* the service card fill grows from its arrow */
 }
 
@@ -68,7 +67,7 @@
 /* Type roles. Sizes run from a 390px phone to 1440px, in rem so text zoom works. */
 @utility text-display {
   font-size: clamp(2.75rem, 2.1rem + 2.667vw, 4.5rem);
-  line-height: 0.95;
+  line-height: 1.05;
   letter-spacing: -0.05em;
   font-weight: 500;
 }
@@ -101,6 +100,13 @@
   line-height: 1.15;
   font-weight: 500;
   text-transform: uppercase;
+}
+/* What you press: the menu, its dropdowns and every button. */
+@utility text-action {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 500;
 }
 
 /* The page's side padding. */
@@ -160,8 +166,7 @@ html[data-loading] {
   overflow: hidden;
 }
 html[data-loading] [data-after-load],
-html[data-loading] .enter,
-html[data-loading] .drift-in {
+html[data-loading] .enter {
   animation-play-state: paused;
 }
 
@@ -216,21 +221,6 @@ html[data-loading] .drift-in {
     visibility: hidden;
   }
 }
-/* The asteroids drift in from the edge they later leave by, out of a blur (loose-stones.tsx). */
-@keyframes drift-in {
-  from {
-    opacity: 0;
-    translate: var(--from-x) var(--from-y);
-    rotate: var(--from-turn);
-    scale: 0.7;
-    filter: blur(10px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .js .drift-in {
-    animation: drift-in 2.4s cubic-bezier(0.16, 1, 0.3, 1) var(--enter, 0ms) backwards;
-  }
-}
 
 /* The hexagon swells a touch as the S completes, and settles while it is wiped. */
 @keyframes hex-beat {
@@ -247,18 +237,6 @@ html[data-loading] .drift-in {
     scale: 1;
   }
 }
-/* Loose pieces hover: a slow bob with a little turn and breath, each on its own clock (loose-stones.tsx). */
-@keyframes idle {
-  33% {
-    translate: 0 calc(var(--rise) * -0.6);
-    rotate: calc(var(--turn) * -0.4);
-  }
-  66% {
-    translate: 0 var(--rise);
-    rotate: var(--turn);
-    scale: var(--size);
-  }
-}
 @keyframes drift {
   from { translate: -12% 0; }
   to { translate: 12% 0; }
@@ -269,4 +247,53 @@ html[data-loading] .drift-in {
 
 @keyframes dot-in {
   from { scale: 0; opacity: 0; }
+}
+
+/* The scroll cue's wheel (scroll-cue.tsx): rolls down, fades, and comes back at the top after a short rest. Still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-wheel {
+    animation: scroll-wheel 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  }
+}
+@keyframes scroll-wheel {
+  0% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: translateY(11px);
+  }
+}
+
+/* Slow curtains of light along the aurora at rest (film.tsx). The pattern repeats every half of its box. */
+.shimmer {
+  background: linear-gradient(100deg, #000, #8c8c8c 11%, #1c1c1c 21%, #000 33%, #707070 45%, #000 58%, #a0a0a0 74%, #242424 86%, #000) 0 0 / 50% 100%;
+  animation: shimmer 26s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-50%);
+  }
+}
+
+/* The sun's reflection crossing the solar panels at rest (film.tsx), then a long wait before the next. */
+.glint {
+  background: linear-gradient(105deg, #000 26%, #6e6e6e 42%, #bcbcbc 50%, #6e6e6e 58%, #000 74%); /* greys: dodge then brightens the copper without tinting it */
+  animation: glint 14s linear infinite;
+}
+@keyframes glint {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  70%,
+  100% {
+    transform: translateX(300%);
+  }
 }

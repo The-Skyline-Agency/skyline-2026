@@ -15,7 +15,7 @@ export function About({ id, title, points }: { id: string; title: string; points
       <ol className="mx-auto mt-12 grid gap-3 md:mt-16 md:w-[82%] md:grid-cols-2">
         {points.map((point, i) => (
           <Reveal key={point} as="li" kind="panel" delay={(i % 2) * 0.1} className="flex items-center gap-5 rounded-[16px] bg-white p-5">
-            <span aria-hidden className="text-label grid size-11 shrink-0 place-items-center rounded-full bg-lilac">
+            <span aria-hidden className="text-label grid size-11 shrink-0 place-items-center rounded-full bg-accent">
               {i + 1}
             </span>
             <span className="text-lead leading-[1.1] text-pretty md:max-w-[36ch]">{point}</span>

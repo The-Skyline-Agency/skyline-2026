@@ -2,7 +2,7 @@ import { talk } from "./site.ts";
 import type { Post } from "./types.ts";
 
 // Each figure appears once on the page. From the Skyline company deck (heyzine PDF, 2026): 10+ years (p3), 3X (p10) and the four industries (p10).
-// Placeholders to confirm with the team before launch: +99% engagement, 250+ launched, 12 states, 90% returning clients, 2M+ reached, 50M+ impressions, 10K+ assets, and "100+ clients" with its yearly counts.
+// Placeholders to confirm with the team before launch: 250+ launched, 12 states, 90% returning clients, 2M+ reached, 50M+ impressions, 10K+ assets, and "100+ clients" with its yearly counts.
 const years = { figure: "10+", label: "years launching brands" };
 const revenue = { figure: "3X", label: "revenue in one year for a lifestyle rebrand" };
 
@@ -11,12 +11,7 @@ export const hero = {
   lead: "A creative agency in the Design District of Dallas, Texas, where creativity meets strategy. Branding, websites and digital advertising, launched by one crew.",
   cue: "Scroll for liftoff",
   action: talk,
-  /** Labels for the squares that scan the hero object: the first two carry a readout beside them, the third a chip only. */
-  trackers: [
-    { chip: "Data Signals", readout: ["Brand awareness", "+99% engagement"] },
-    { chip: "Trajectory", readout: ["Flight path", "Startup to market leader"] },
-    { chip: "AI Insights" },
-  ],
+  flight: { label: "Take flight", href: "#mission" },
 };
 
 export const vision = {
@@ -24,18 +19,20 @@ export const vision = {
   title: "From First Spark to a Brand in Full Orbit",
   /** One line each on wide screens */
   text: ["We do more than create campaigns.", "We build brands that inspire, engage and endure"],
+  next: { label: "Continue", href: "#orbit" },
 };
 
 export const worldOne = {
   label: ["Mission control", "All systems go"],
   title: "We launch brands and keep them in orbit",
   text: "Industry veterans and the cultural insight of a younger generation, helping startups take on established players and guiding major brands into new markets",
+  next: { label: "Continue", href: "#capabilities" },
   // x and y are percentages of the stage, for wide screens and for phones.
   hotspots: [
-    { ...years, x: 63, y: 30, phoneX: 8, phoneY: 52 },
-    { figure: "250+", label: "brands, sites and campaigns launched", x: 78, y: 44, phoneX: 46, phoneY: 61 },
-    { figure: "12", label: "states with clients on board", x: 56, y: 60, phoneX: 12, phoneY: 71 },
-    { figure: "90%", label: "of clients stay for a second mission", x: 72, y: 74, phoneX: 34, phoneY: 81 },
+    { ...years, x: 63, y: 30 },
+    { figure: "250+", label: "brands, sites and campaigns launched", x: 78, y: 44 },
+    { figure: "12", label: "states with clients on board", x: 56, y: 60 },
+    { figure: "90%", label: "of clients stay for a second mission", x: 72, y: 74 },
   ],
 };
 
@@ -168,6 +165,11 @@ export const about = {
 export const caseStudies = {
   tag: "Case studies",
   title: "Missions we've flown: brands that found their look, lifted off and kept climbing.",
+};
+
+export const clients = {
+  tag: "Our clients",
+  title: "The Brands We've Sent Into Orbit",
 };
 
 /** Stand-in posts until the blog exists: the titles, dates and texts are placeholders. */

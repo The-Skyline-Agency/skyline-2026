@@ -33,7 +33,7 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
 
   return (
     <div className="md:hidden">
-      <button type="button" onClick={open} className="enter text-label h-10 rounded-[8px] bg-lilac px-4 text-night [--enter:350ms] active:scale-[0.97]">
+      <button type="button" onClick={open} className="enter text-action h-10 rounded-[8px] bg-accent px-4 text-night [--enter:350ms] active:scale-[0.97]">
         Menu
       </button>
       <dialog
@@ -45,7 +45,7 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
       >
         <div className="flex h-[70px] shrink-0 items-center justify-between">
           <Wordmark className="h-5 w-auto" />
-          <button type="button" onClick={close} className="text-label h-10 rounded-[8px] bg-lilac px-4 text-night active:scale-[0.97]">
+          <button type="button" onClick={close} className="text-action h-10 rounded-[8px] bg-accent px-4 text-night active:scale-[0.97]">
             Close
           </button>
         </div>
@@ -53,7 +53,7 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
           <ul className="space-y-8">
             {items.map((item) => (
               <li key={item.label}>
-                {item.children && <p className="text-label mb-2 text-lilac">{item.label}</p>}
+                {item.children && <p className="text-label mb-2 text-accent">{item.label}</p>}
                 <ul>
                   {(item.children ?? [item]).map((link) => (
                     <li key={link.label}>

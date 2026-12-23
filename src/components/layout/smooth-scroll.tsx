@@ -22,7 +22,17 @@ export function SmoothScroll() {
     const release = () => lenis.start();
     window.addEventListener("loading:start", hold);
     window.addEventListener("loading:end", release);
+    // A link with `data-flight` takes that many seconds to its anchor, at an even pace. Caught before Lenis's own anchor handling on window.
+    const fly = (event: MouseEvent) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-flight]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      lenis.scrollTo(link.hash, { duration: Number(link.dataset.flight), easing: (t) => (1 - Math.cos(Math.PI * t)) / 2 });
+    };
+    document.addEventListener("click", fly);
     return () => {
+      document.removeEventListener("click", fly);
       window.removeEventListener("loading:start", hold);
       window.removeEventListener("loading:end", release);
       gsap.ticker.remove(tick);

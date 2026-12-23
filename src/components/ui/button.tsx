@@ -2,21 +2,22 @@ import type { Action } from "@/content/types";
 import { ArrowChip } from "./arrow-chip";
 
 const variants = {
-  lilac: "bg-lilac text-night",
+  solid: "bg-accent text-night",
   /** On dark grounds. */
-  outline: "border border-white/25 text-white",
+  outline: "border border-white/25 bg-night/40 text-white",
 };
 
-type Props = { action: Action; variant?: keyof typeof variants; className?: string };
+type Props = { action: Action; variant?: keyof typeof variants; className?: string; /** Seconds the page takes to fly to the action's anchor (smooth-scroll.tsx). */ flight?: number };
 
-export function Button({ action, variant = "lilac", className = "" }: Props) {
+export function Button({ action, variant = "solid", className = "", flight }: Props) {
   return (
     <a
       href={action.href}
-      className={`group text-label inline-flex h-11 items-center gap-4 rounded-[8px] pr-2.5 pl-4 transition-transform duration-150 ease-out active:scale-[0.97] ${variants[variant]} ${className}`}
+      data-flight={flight}
+      className={`group text-action inline-flex h-11 items-center gap-4 rounded-[8px] pr-2.5 pl-4 transition-transform duration-150 ease-out active:scale-[0.97] ${variants[variant]} ${className}`}
     >
       {action.label}
-      <ArrowChip className={variant === "lilac" ? "size-6 bg-night text-lilac" : "size-6 bg-lilac text-night"} />
+      <ArrowChip className={variant === "solid" ? "size-6 bg-night text-accent" : "size-6 bg-accent text-night"} />
     </a>
   );
 }

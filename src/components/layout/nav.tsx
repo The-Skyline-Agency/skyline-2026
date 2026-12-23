@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ArrowChip } from "@/components/ui/arrow-chip";
+import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 import type { Action, NavItem } from "@/content/types";
 import { MobileMenu } from "./mobile-menu";
@@ -42,7 +42,7 @@ export function Nav({ items, talk }: Props) {
         ref={bar}
         className={`fixed inset-x-0 top-0 z-50 flex h-[70px] items-center justify-between px-page transition-[color,translate] duration-300 ease-out focus-within:translate-y-0 motion-reduce:translate-y-0 ${away ? "-translate-y-[74px]" : ""} ${tone === "light" ? "text-white" : "text-night"}`}
       >
-        <a href="#main" className="text-label sr-only rounded-[4px] bg-lilac px-3 py-2 text-night focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
+        <a href="#main" className="text-label sr-only rounded-[4px] bg-accent px-3 py-2 text-night focus:not-sr-only focus:absolute focus:top-4 focus:px-3 focus:py-2">
           Skip to content
         </a>
         <a href="#main" aria-label="Skyline, back to top" className="enter py-3 [--enter:150ms]">
@@ -53,10 +53,9 @@ export function Nav({ items, talk }: Props) {
             {items.map((item) => (item.children ? <Dropdown key={item.label} item={item} tone={tone} /> : <TopLink key={item.label} item={item} />))}
           </ul>
         </nav>
-        <a href={talk.href} className="enter group text-label hidden items-center gap-3 py-3 [--enter:350ms] md:flex">
-          {talk.label}
-          <ArrowChip className="size-6 bg-lilac text-night" />
-        </a>
+        <div className="enter hidden [--enter:350ms] md:block">
+          <Button action={talk} />
+        </div>
         <MobileMenu items={items} talk={talk} />
       </header>
     </>
@@ -66,7 +65,7 @@ export function Nav({ items, talk }: Props) {
 function TopLink({ item }: { item: NavItem }) {
   return (
     <li>
-      <a href={item.href} className="text-label block px-4 py-4 transition-opacity hover:opacity-60">
+      <a href={item.href} className="text-action block px-4 py-4 transition-opacity hover:opacity-60">
         {item.label}
       </a>
     </li>
@@ -112,7 +111,7 @@ function Dropdown({ item, tone }: { item: NavItem; tone: "light" | "dark" }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(hovering.current || !open)}
-        className="text-label flex items-center gap-2 px-4 py-4 transition-opacity hover:opacity-60"
+        className="text-action flex items-center gap-2 px-4 py-4 transition-opacity hover:opacity-60"
       >
         {item.label}
         <svg aria-hidden viewBox="0 0 10 6" className={`w-2 fill-none stroke-current stroke-[1.5] transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
@@ -129,7 +128,7 @@ function Dropdown({ item, tone }: { item: NavItem; tone: "light" | "dark" }) {
             <a
               href={child.href}
               onClick={() => setOpen(false)}
-              className={`text-label block rounded-[8px] px-4 py-4 backdrop-blur-[12px] transition-colors hover:bg-lilac hover:text-night ${tone === "light" ? "bg-white/16" : "bg-night/10"}`}
+              className={`text-action block rounded-[8px] px-4 py-4 backdrop-blur-[12px] transition-colors hover:bg-accent hover:text-night ${tone === "light" ? "bg-white/16" : "bg-night/10"}`}
             >
               {child.label}
             </a>

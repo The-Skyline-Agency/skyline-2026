@@ -20,7 +20,7 @@ export function SplitCard({ title, label, figure, parts, className = "" }: Props
       <ol className="mt-8 flex gap-1.5">
         {parts.map(({ name, share }) => (
           <li key={name} style={{ flexGrow: share }} className="basis-0">
-            <span aria-hidden className={`block h-2 rounded-[2px] ${share === top ? "bg-lilac shadow-[0_0_12px_#cdb4ff]" : "bg-lilac/35"}`} />
+            <span aria-hidden className={`block h-2 rounded-[2px] ${share === top ? "bg-accent shadow-[0_0_12px_#c3f26b]" : "bg-accent/35"}`} />
             <span className="text-label mt-2 block text-[0.6875rem] text-white/60">{name}</span>
             <span className="text-label block text-[0.6875rem]">{share}%</span>
           </li>

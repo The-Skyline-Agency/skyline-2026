@@ -4,10 +4,12 @@ import { Nav } from "@/components/layout/nav";
 import { About } from "@/components/sections/about";
 import { Approach } from "@/components/sections/approach";
 import { CaseStudies } from "@/components/sections/case-studies";
+import { Clients } from "@/components/sections/clients";
 import { Collage } from "@/components/sections/collage";
 import { News } from "@/components/sections/news";
 import { Services } from "@/components/sections/services";
-import { about, approach, caseStudies, chart, cta, hero, news, services, solves, vision, worldOne, worldTwo } from "@/content/home";
+import { about, approach, caseStudies, chart, clients, cta, hero, news, services, solves, vision, worldOne, worldTwo } from "@/content/home";
+import { clientLogos } from "@/content/clients";
 import { caseStudyProjects, projects } from "@/content/projects";
 import { backToTop, contact, footerColumns, legal, nav, talk } from "@/content/site";
 
@@ -26,6 +28,7 @@ export default function Home() {
         <About id="about" {...about} />
         <CaseStudies id="work" {...caseStudies} projects={caseStudyProjects} />
         <News id="news" {...news} />
+        <Clients id="clients" {...clients} logos={clientLogos} />
       </main>
       <Footer id="contact" cta={cta} address={contact.address} columns={footerColumns} legal={legal} top={backToTop} />
     </>

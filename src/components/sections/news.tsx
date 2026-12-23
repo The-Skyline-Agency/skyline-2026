@@ -24,7 +24,7 @@ export function News({ id, tag, title, posts }: Props) {
               </div>
               <div className="flex grow flex-col gap-10 p-5">
                 <p className="text-label flex items-center justify-between gap-4">
-                  <span className="rounded-[4px] bg-lilac px-2 py-1.5">{post.topic}</span>
+                  <span className="rounded-[4px] bg-accent px-2 py-1.5">{post.topic}</span>
                   <time dateTime={post.date}>{day.format(new Date(post.date))}</time>
                 </p>
                 <div className="mt-auto">

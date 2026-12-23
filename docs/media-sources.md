@@ -109,15 +109,11 @@ Replaces the spiral galaxy take. Script, prompts and every take: `docs/storyboar
 | `seedance/draft3-1080.mov` | `assets/film/flythrough.mov` | Magnific, Seedance 2.5, 20 s Draft from the station still, then HD finish at 1080p (creation `lJFNpIPgv9`) | 15,800 Magnific (HD finish), plus the draft |
 | `seedance/bridge1-1080.mov` | `assets/film/flythrough-bridge.mov` | Magnific, Seedance 2.5, 5 s Draft between draft 3's frames at 8.0 s and 11.0 s, then HD finish at 1080p (creation `1laJcvqr4r`) | 3,950 Magnific (HD finish), plus the draft |
 
-`scripts/film/build-frames.mjs` splices the two into one 22 s take, cuts the porthole glass out of the alpha and writes `public/film/{desktop,phone}/001-243.webp` (12 fps, 1920x1080 and the middle 608x1080) and both `poster.webp` (frame 001). The Seedance drafts were about 2,000 credits each by the button tooltip; the exact charge was not shown.
+`scripts/film/build-frames.mjs` splices the two into one 22 s take, cuts the porthole glass out of the alpha and writes `public/film/{desktop,phone}/001-243.webp` (12 fps, 1920x1080 and the middle 608x1080). Both `poster.webp` come from the original still, `flythrough/frame-001.jpg` (2720x1530, copy in `assets/stills/station.jpg`), lined up with frame 001: 2705x1517 and 857x1517. The page shows them over the frames until the scroll starts. The Seedance drafts were about 2,000 credits each by the button tooltip; the exact charge was not shown.
 
-## Hero asteroids and scan ring, 2026-12-17
+## Hero asteroids and scan ring, removed
 
-The three mossy stones over the hero are replaced by two asteroids, and the bottom-right stone is gone. The scan ring is off the hero (`public/media/scan-ring.*` and `scripts/film/scan-ring.mjs` are left in place but unused).
-
-| File in `imgs` | Copy in the repo | Made from | Credits |
-|---|---|---|---|
-| `asteroids/asteroids-a.png` | `assets/stills/asteroids.png`, cut into `public/media/asteroid-1.webp` (big, top right) and `asteroid-2.webp` (jagged, bottom) by `node scripts/film/build-media.mjs asteroids` | Magnific, Google Nano Banana 2.1, 16:9 1K, text only: two realistic asteroids side by side, grey-brown regolith and craters, hard light from the upper left, on flat chroma green (creation `Syq3Zp9Ub8`) | 0 (credit-free generation) |
+The two asteroids and the boxes drawn over the ship came off the hero on 2026-12-23. The asteroid original stays in `imgs/asteroids/asteroids-a.png`. The scan ring (`public/media/scan-ring.*`, `scripts/film/scan-ring.mjs`) is unused.
 
 ## Space backdrop behind Nova, 2026-12-17
 
@@ -164,7 +160,7 @@ The 720p takes looked soft when stretched full screen. Flow's "1080p Upscaled" d
 
 ## News stand-ins
 
-The three News posts are placeholders until the blog exists. Their pictures are 4:3 crops (1200 x 900) of photos the user supplied on 2026-12-18 (they replaced the earlier generated flora images):
+The three News posts are placeholders until the blog exists. Their pictures are 4:3 crops, as large as each original allows, of photos the user supplied on 2026-12-18 (they replaced the earlier generated flora images):
 
 | File | Original |
 |---|---|
@@ -172,18 +168,18 @@ The three News posts are placeholders until the blog exists. Their pictures are 
 | `public/news/ai-hands.jpg` | Supplied by the user 2026-12-18, cropped 4:3 from `_sky/skyline/imgs/news-ai-hands-user.jpg`, licence to confirm |
 | `public/news/dev-desk.jpg` | Supplied by the user 2026-12-18, cropped 4:3 from `_sky/skyline/imgs/news-dev-desk-user.jpg`, licence to confirm |
 
-## Hero aurora loop
+## Light on the hero still
 
-Originals, the start frame and the mask are in `_sky/skyline/imgs/aurora`. A second take (the aurora keyed onto black and screened over the frame) was tried and dropped on 2026-12-18; it stays there as `aurora-blend*.mp4`.
-
-| File | Source |
-|---|---|
-| `public/media/aurora.mp4` | Kling 2.5 on Magnific (relax mode, no credits), 10 s 720p, start frame hero frame 1. Only a soft band along Earth's limb comes from the take (`aurora-mask.png`, station parts and city lights cut out); the rest is frame 1. Cross-faded into an 8 s loop. |
+`node scripts/film/build-media.mjs panels aurora` draws `public/media/panels-mask.webp` and `aurora-mask.webp` from the hero poster. CSS gradients move behind them (`.glint` and `.shimmer` in `globals.css`): the sun crossing the solar panels, and the aurora shimmering. They replaced the 720p `aurora.mp4` on 2026-12-23, which made the hero soft. The Kling takes and the old mask are in `_sky/skyline/imgs/aurora`.
 
 ## Skyline solves loop
 
 | File | Source |
 |---|---|
-| `public/media/astronauts.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-astronauts-original.mp4`, 720x1280, 21 s), licence to confirm. Cropped to 3:4, scaled to 420x560, sharpened, audio removed. The still is its first frame. Replaces `macro-gills.webp` in the collage. |
-| `public/media/dymatize-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-dymatize-prewo-original.mp4`, Dymatize PRE W.O. spot, 1024x576, 10 s). Cropped to 4:3, scaled to 560x420, sharpened, no audio. The still is its first frame. Replaces the Dymatize photo in the collage only. |
-| `public/media/orbit-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-orbit-original.mp4`, 720x720, 17 s), licence to confirm. Cropped to 8:7, scaled to 480x420, sharpened, audio removed. The still is its first frame. Replaces `macro-board.webp` in the collage. |
+| `public/media/astronauts.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-astronauts-original.mp4`, 720x1280, 21 s), licence to confirm. Cropped to 720x960 at 0,160, audio removed. The still is its first frame. Replaces `macro-gills.webp` in the collage. |
+| `public/media/dymatize-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-dymatize-prewo-original.mp4`, Dymatize PRE W.O. spot, 1024x576, 10 s). Cropped to 768x576 at 126,0, no audio. The still is its first frame. Replaces the Dymatize photo in the collage only. |
+| `public/media/orbit-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-orbit-original.mp4`, 720x720, 17 s), licence to confirm. Cropped to 720x630 at 0,46, audio removed. The still is its first frame. Replaces `macro-board.webp` in the collage. |
+
+## Client logos
+
+`public/client-logos/*.webp`, 37 files. Cut from the company booklet (`_sky/skyline/imgs/heyzine-4ec5a97720.pdf`: the logo wall on page 11, the rest on the portfolio pages 12 to 29) by `node scripts/build-logos.mjs <pages folder>`. The pages rendered at 3840 x 2160 are in `_sky/skyline/imgs/booklet-pages`. Each logo is black ink on clear, for white blocks. Original vector files from the clients would be sharper. The names for the bird mark (Maverick by Logan Paul) and the owl mark (OVO) are read from the marks, to confirm.

@@ -72,26 +72,34 @@ async function loop(name, seamless = false, steady = false, { from = 0, length =
 
 const webp = (name, image, quality = 80) => image.webp({ quality, alphaQuality: 80, effort: 6 }).toFile(`${OUT}/${name}.webp`);
 
-/** Cuts an object out of a flat chroma green ground: alpha from how much greener than red and blue a pixel is, and the green cast taken off the edges. */
-async function keyGreen(image) {
-  const { data, info } = await image.removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  const out = Buffer.alloc(info.width * info.height * 4);
-  for (let p = 0; p < info.width * info.height; p++) {
-    const [r, g, b] = [data[p * 3], data[p * 3 + 1], data[p * 3 + 2]];
-    out.set([r, Math.min(g, Math.max(r, b)), b, Math.min(255, Math.max(0, 255 - (g - Math.max(r, b) - 28) * 3))], p * 4);
-  }
-  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } });
+/** A white picture whose alpha is the given grey one, for CSS masks. Smaller than the picture it covers: its edges are soft. */
+async function mask(name, grey) {
+  const alpha = await grey.resize(1440).extractChannel(0).raw().toBuffer();
+  await webp(name, sharp({ create: { width: 1440, height: 810, channels: 3, background: "#fff" } }).joinChannel(alpha, { raw: { width: 1440, height: 810, channels: 1 } }));
 }
 
-/** Two asteroids side by side on green (assets/stills/asteroids.png, Nano Banana 2.1): the big one, then the jagged one. */
-async function asteroids() {
-  const { width, height } = await sharp("assets/stills/asteroids.png").metadata();
-  for (const i of [0, 1]) {
-    const half = Math.floor(width / 2);
-    const part = await (await keyGreen(sharp("assets/stills/asteroids.png").extract({ left: i * half, top: 0, width: half, height }))).png().toBuffer();
-    await webp(`asteroid-${i + 1}`, sharp(await sharp(part).trim({ threshold: 1 }).toBuffer()).resize({ width: 720 }));
-  }
+// Outlines on the hero's 1920 x 1080 frame. The station's brown solar wings, one per pair, and the band of aurora along Earth's limb.
+const WINGS = [
+  "787,347 968,254 1040,268 862,370", "893,378 1068,273 1145,291 1008,367 935,382", "460,513 732,374 807,397 537,547", "568,557 836,410 913,431 656,592",
+  "1588,543 1715,388 1830,408 1719,574", "1776,588 1880,418 1920,426 1920,624", "1355,838 1550,604 1682,632 1512,897", "1580,926 1742,653 1895,692 1764,987",
+];
+const LIMB = ["300,860 480,720 900,610 1460,610 1420,748 1300,752 1100,769 900,813 700,874 500,942 300,1010"];
+
+/** A mask for light over the hero's still: inside the outlines, only where `pick` (0 to 1, from red, green, blue) finds what the light should touch. */
+async function lightMask(name, outlines, soft, pick) {
+  const W = 1920, H = 1080;
+  const svg = `<svg width="${W}" height="${H}"><rect width="${W}" height="${H}"/>${outlines.map((p) => `<polygon points="${p}" fill="#fff"/>`).join("")}</svg>`;
+  const inside = await sharp(Buffer.from(svg)).extractChannel(0).raw().toBuffer();
+  const rgb = await sharp("public/film/desktop/poster.webp").resize(W, H).removeAlpha().blur(2).raw().toBuffer();
+  const out = Buffer.alloc(W * H);
+  for (let p = 0; p < out.length; p++) out[p] = inside[p] * pick(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2]);
+  await mask(name, sharp(await sharp(out, { raw: { width: W, height: H, channels: 1 } }).blur(soft).png().toBuffer()));
 }
+
+/** Only what is as brown as a cell: leaves out the trusses, the gaps and Earth. */
+const panels = () => lightMask("panels-mask", WINGS, 1, (r, g, b) => smoothstep(4, 14, r - b));
+/** Only what glows green or purple: leaves out the station and the stars. */
+const aurora = () => lightMask("aurora-mask", LIMB, 3, (r, g, b) => Math.max(smoothstep(3, 24, g - Math.max(r, b)), smoothstep(3, 14, Math.min(r, b) - g) * 0.8));
 
 async function armature() {
   const { width, height } = await sharp("assets/stills/armature.jpg").metadata();
@@ -100,7 +108,8 @@ async function armature() {
 }
 
 const jobs = {
-  asteroids,
+  panels,
+  aurora,
   armature,
   blossom: () => webp("blossom", sharp("assets/stills/blossom.jpg").resize(2200), 78),
   vessel: () => webp("vessel", sharp("assets/stills/vessel.jpg").extract({ left: 340, top: 0, width: 880, height: 1530 }), 82),

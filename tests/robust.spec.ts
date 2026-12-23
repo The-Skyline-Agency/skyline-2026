@@ -173,7 +173,7 @@ test("switching on reduced motion stops what is already moving", async ({ page }
   await under(page, "#contact"); // the hero has no video now; the footer loop does
   await expect.poll(playing).toBeGreaterThan(0);
   await goTo(page, 3.25);
-  const stars = page.getByTestId("starfield");
+  const stars = page.locator("#film").getByTestId("starfield");
   const picture = () => stars.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const moving = await picture();
   await expect.poll(picture).not.toBe(moving);

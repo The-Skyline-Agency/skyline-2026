@@ -115,14 +115,14 @@ export function Approach({ steps, telemetry, chart }: Props) {
                 {step.text && <p style={order(2)} className={`text-lead mt-6 max-w-[34ch] text-balance ${rise}`}>{step.text}</p>}
                 {step.action && (
                   <div style={order(2)} className={`mt-8 ${rise}`}>
-                    <Button action={step.action} variant="outline" />
+                    <Button action={step.action} variant={step.action.href.startsWith("#") ? "outline" : "solid"} />
                   </div>
                 )}
                 {step.labels && (
                   <ul className="absolute top-[100px] right-4 bottom-[50%] flex flex-col justify-around md:top-[28%] md:right-[8%] md:bottom-[28%]">
                     {step.labels.map((label, n) => (
                       <li key={label} style={order(3 + n)} className={`text-label flex items-center gap-3 text-[0.75rem] md:text-[0.875rem] ${rise}`}>
-                        <span aria-hidden className="size-2.5 rounded-full bg-lilac shadow-[0_0_14px_4px_rgb(205_180_255/0.55)]" />
+                        <span aria-hidden className="size-2.5 rounded-full bg-accent shadow-[0_0_14px_4px_rgb(195_242_107/0.55)]" />
                         {label}
                       </li>
                     ))}
