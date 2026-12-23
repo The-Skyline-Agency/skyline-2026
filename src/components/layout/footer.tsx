@@ -18,7 +18,7 @@ export function Footer({ id, cta, address, columns, legal, top }: Props) {
   return (
     <footer id={id} data-nav="light" className="relative overflow-clip bg-night text-white">
       <div aria-hidden className="absolute inset-0">
-        <LoopVideo src="/media/footer.mp4" poster="/media/footer.webp" className="size-full" />
+        <LoopVideo src="/media/footer.mp4" poster="/media/footer.webp" className="absolute inset-x-0 top-0 h-[80%] mask-b-from-70%" />
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(13_14_19/0.9),rgb(13_14_19/0.35)_35%,rgb(13_14_19/0.8)_65%,rgb(13_14_19/0.94))]" />
       </div>
       <div className="relative px-page pt-28 pb-6 md:pt-36">

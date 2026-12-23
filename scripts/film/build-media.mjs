@@ -49,11 +49,11 @@ async function cutOut(image, ground, tolerance, glass = 1) {
 }
 
 /**
- * Fades the last second into the first one, so the loop has no visible seam.
+ * Fades the end of the cut into its start, so the loop has no visible seam. `cut` is in seconds: where it begins, how long the loop runs, how long the fade takes.
  * A clip made to end on its first frame (`seamless`) only has its ground lifted to the page's forest.
  * `steady` first takes out the wobble of a camera that should stand still (scripts/film/stabilize.mjs).
  */
-async function loop(name, seamless = false, steady = false) {
+async function loop(name, seamless = false, steady = false, { from = 0, length = 7, fade = 1 } = {}) {
   let source = `assets/film/${name}.mp4`;
   if (!existsSync(source)) return console.log(`${name}: no source yet`);
   if (steady) {
@@ -63,7 +63,7 @@ async function loop(name, seamless = false, steady = false) {
   }
   const filter = seamless
     ? "[0:v]lutrgb=r=val+2:g=val+5:b=val+5,format=yuv420p[v]"
-    : "[0:v]split[a][b];[a]trim=1:8,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS[head];[main][head]xfade=fade:duration=1:offset=6,format=yuv420p[v]";
+    : `[0:v]split[a][b];[a]trim=${from + fade}:${from + fade + length},setpts=PTS-STARTPTS[main];[b]trim=${from}:${from + fade},setpts=PTS-STARTPTS[head];[main][head]xfade=fade:duration=${fade}:offset=${length - fade},format=yuv420p[v]`;
   const args = ["-v", "error", "-y", "-i", source, "-filter_complex", filter, "-map", "[v]", "-an"];
   execFileSync("ffmpeg", [...args, "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "9000k", "-bufsize", "12000k", "-movflags", "+faststart", `${OUT}/${name}.mp4`]);
   const first = execFileSync("ffmpeg", ["-v", "error", "-i", `${OUT}/${name}.mp4`, "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], { maxBuffer: 1e8 });
@@ -111,7 +111,7 @@ const jobs = {
   fields: () => webp("fields", sharp("assets/stock/fields.jpg").resize({ width: 1440, height: 1460, position: "centre" }), 72),
   "world-one": () => loop("world-one", false, true),
   "world-two": () => loop("world-two", false, true),
-  footer: () => loop("footer"),
+  footer: () => loop("footer", false, false, { from: 5.75, length: 12, fade: 1.5 }), // where the rocks lie as they do at the end of the clip
   "hero-loop": () => loop("hero-loop", true),
 };
 
