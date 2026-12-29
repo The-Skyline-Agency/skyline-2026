@@ -1,16 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
+import { open } from "./open";
 
 const NUMBERED = /\/film\/\w+\/\d{3}\.webp/;
 const stage = (page: Page) => page.getByTestId("stage");
 const goTo = (page: Page, viewports: number) => page.evaluate((v) => window.scrollTo({ top: v * innerHeight, behavior: "instant" }), viewports);
 
-test("the headline is readable over the still before any frame has arrived", async ({ page }) => {
+test("the preloader covers the page while the frames are on their way, with the still and the headline ready under it", async ({ page }) => {
   await page.route(NUMBERED, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 5000));
     await route.continue().catch(() => {});
   });
   await page.goto("/", { waitUntil: "commit" });
-  await expect(page.getByTestId("preloader")).toBeHidden({ timeout: 2500 });
+  await expect(page.getByTestId("preloader")).toBeVisible();
+  await page.waitForTimeout(2500); // past the first whole S, when it would lift if nothing were missing
+  await expect(page.getByTestId("preloader")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
   const poster = stage(page).getByTestId("poster");
   await expect(poster).toBeVisible();
@@ -61,7 +64,7 @@ test("crossing 1000px swaps the frame set and never stretches the picture", asyn
 });
 
 test("the capability rows open one at a time, from the keyboard too", async ({ page }) => {
-  await page.goto("/#capabilities");
+  await open(page, "/#capabilities");
   const list = page.getByTestId("capabilities-list");
   await expect(list).toBeInViewport();
   const rows = list.getByRole("heading", { level: 3 }).getByRole("button");
@@ -103,13 +106,13 @@ test("the porthole glass is cut out from frame 161, showing the stars behind", a
   await expect(page.locator("[data-loop]")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)"); // nothing behind the hole but the stars
 });
 
-test("the stars and Nova come in a little before the first slide's words", async ({ page }) => {
+test("the stars and Nova come in a little before the first slide's words", async ({ page, isMobile }) => {
   await page.goto("/");
   await goTo(page, 2.99); // where the words start to come in
   const opacity = (selector: string) => page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity));
   await expect.poll(() => opacity("[data-loop]")).toBeLessThan(0.5); // the frames are mostly gone
   await expect.poll(() => opacity("[data-nova]")).toBeGreaterThan(0.5);
-  await expect.poll(() => opacity("[data-one]")).toBeLessThan(0.05);
+  if (!isMobile) await expect.poll(() => opacity("[data-one]")).toBeLessThan(0.05); // phones scroll the slides by, without fading them
 });
 
 test("the slides sit on near-black, with space over Earth's limb behind the stars", async ({ page }) => {
@@ -153,7 +156,7 @@ test("Nova loads with the page, not when his slide comes up, so he is ready behi
 });
 
 test("Nova waits behind the frames from the start, no fade, and stays afloat over both slides", async ({ page }) => {
-  await page.goto("/");
+  await open(page);
   const nova = page.getByTestId("nova");
   await goTo(page, 0.3);
   await expect(nova).toHaveCSS("opacity", "1"); // the frames hide him until the porthole opens
@@ -163,11 +166,12 @@ test("Nova waits behind the frames from the start, no fade, and stays afloat ove
   await expect(nova).toHaveCSS("opacity", "1");
   await expect(nova.locator("canvas")).toBeVisible();
   await expect(nova.locator("img")).toHaveCount(0); // no still picture
-  const box = (await nova.boundingBox())!;
   const view = page.viewportSize()!;
   // The middle 60% of a wide screen; the whole width of a phone, which has no room to spare.
   const width = view.width >= 1000 ? view.width * 0.6 : view.width;
-  expect(Math.abs(box.width - width)).toBeLessThanOrEqual(1);
+  // He grows with the porthole, a frame or two after the scroll.
+  await expect.poll(async () => Math.abs((await nova.boundingBox())!.width - width)).toBeLessThanOrEqual(1);
+  const box = (await nova.boundingBox())!;
   expect(Math.abs(box.x - (view.width - width) / 2)).toBeLessThanOrEqual(1);
   expect(Math.round(box.height)).toBe(view.height);
   await goTo(page, 4.1);

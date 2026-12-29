@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { open } from "./open";
 
 // Conditions a visitor can meet that the design pages do not show: odd links, short phones, rotation, lost files.
 
@@ -23,10 +24,10 @@ test.describe("phones of every height", () => {
   for (const [width, height] of [[390, 844], [430, 740], [375, 667], [390, 664], [360, 640], [320, 640]]) {
     test(`all five services fit, and the cards stay off the headline, at ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
-      await page.goto("/");
-      await goTo(page, 4.25);
+      await open(page);
       const rows = page.getByTestId("capabilities-list").getByRole("button");
       await rows.first().click();
+      await under(page, "[data-testid=capabilities-list]", -70); // below the nav
       await page.waitForTimeout(600);
       const last = (await rows.last().boundingBox())!;
       expect(last.y + last.height).toBeLessThanOrEqual(height);
@@ -66,17 +67,16 @@ test("a service card shows as soon as part of it is on screen", async ({ page })
   await expect(page.locator("#services [data-reveal=panel]").first()).toHaveCSS("opacity", "1");
 });
 
-test("a link to a step is followed once, not again on reload or rotation", async ({ page }) => {
+test("a link to a step is followed once: a reload opens at the top, and rotation stays put", async ({ page }) => {
   for (const hash of ["#approach-design", "#capabilities"]) {
     await page.goto("about:blank");
     await page.goto(`/${hash}`);
     await page.waitForTimeout(800);
     await under(page, "#work");
     await page.waitForTimeout(400);
-    const place = () => page.locator("#work").evaluate((el) => Math.abs(el.getBoundingClientRect().top));
     await page.reload();
     await page.waitForTimeout(1200);
-    expect(await place()).toBeLessThan(150);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
     const { width, height } = page.viewportSize()!;
     await page.setViewportSize({ width, height: 500 });
     await page.waitForTimeout(400);

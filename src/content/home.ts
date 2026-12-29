@@ -9,7 +9,6 @@ const revenue = { figure: "3X", label: "revenue in one year for a lifestyle rebr
 export const hero = {
   title: "Strategy and Design, Built for Liftoff",
   lead: "A creative agency in the Design District of Dallas, Texas, where creativity meets strategy. Branding, websites and digital advertising, launched by one crew.",
-  cue: "Scroll for liftoff",
   action: talk,
   flight: { label: "Take flight", href: "#mission" },
 };

@@ -14,11 +14,12 @@ import { FrameCanvas, type FrameCanvasHandle } from "./frame-canvas";
 import { Hotspots, type Hotspot } from "./hotspots";
 import { Preloader } from "./preloader";
 import { Starfield } from "./starfield";
+import { Twinkle } from "./twinkle";
 import { ScrollCue } from "@/components/ui/scroll-cue";
 import { DesertNova } from "@/components/nova/desert-nova";
 
 type Props = {
-  hero: { title: string; lead: string; cue: string; action: Action; flight: Action };
+  hero: { title: string; lead: string; action: Action; flight: Action };
   vision: { tag: string; title: string; text: string[]; next: Action };
   worldOne: { label: string[]; title: string; text: string; next: Action; hotspots: Hotspot[] };
   worldTwo: { title: string; mix: React.ComponentProps<typeof SplitCard>; services: { title: string; text: string }[] };
@@ -212,7 +213,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
   const landscape = near === 0 ? "film:invisible" : ""; // or it would show through while the stone fades up
 
   return (
-    <section ref={section} id="film" data-nav="light" className={`relative isolate bg-night text-white ${flow ? "" : "film:h-[645svh]"}`}>
+    <section ref={section} id="film" className={`relative isolate bg-night text-white ${flow ? "" : "film:h-[645svh]"}`}>
       <Preloader waitFor="[data-testid=poster]" />
       {pinned && (
         <>
@@ -257,6 +258,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
             {runs && (
               <div data-rest className="absolute inset-0">
                 <Still />
+                <Twinkle set={set} />
               </div>
             )}
             {/* Light on the still, by colour dodge so its detail stays: the aurora shimmers along Earth's limb, and the sun crosses the solar panels.
@@ -264,10 +266,10 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
             {runs && wide && (
               <>
                 <div data-rest aria-hidden className="absolute inset-0 overflow-hidden mix-blend-color-dodge [mask:url(/media/aurora-mask.webp)_center/cover]">
-                  <div className="shimmer absolute inset-y-0 left-0 w-[200%]" />
+                  <div className="shimmer absolute inset-y-0 -left-[10%] w-[240%]" />
                 </div>
                 <div data-rest aria-hidden className="absolute inset-0 overflow-hidden mix-blend-color-dodge [mask:url(/media/panels-mask.webp)_center/cover]">
-                  <div className="glint absolute inset-y-0 -left-1/2 w-1/2" />
+                  <div className="glint absolute inset-x-0 -top-full h-[300%]" />
                 </div>
               </>
             )}
@@ -283,10 +285,7 @@ export function Film({ hero, vision, worldOne, worldTwo }: Props) {
                 <Button action={hero.flight} variant="outline" flight={6.5} />
               </div>
             </div>
-            <div className="relative flex items-end justify-between gap-10">
-              <p className="enter text-lead max-w-[25ch] leading-[1.35]! [--enter:600ms] md:max-w-[30ch] md:text-[1.25rem]">{hero.lead}</p>
-              <p className="enter text-label hidden [--enter:750ms] md:block">{hero.cue}</p>
-            </div>
+            <p className="enter text-lead relative max-w-[25ch] leading-[1.35]! [--enter:600ms] md:max-w-[30ch] md:text-[1.25rem]">{hero.lead}</p>
           </div>
         </div>
 

@@ -57,7 +57,7 @@ function rays(d, sx, sy) {
 }
 
 /** Least-squares circle through points: [cx, cy, r]. */
-function circle(pts) {
+export function circle(pts) {
   const n = pts.length;
   let sx = 0, sy = 0;
   for (const [x, y] of pts) { sx += x; sy += y; }
@@ -73,7 +73,7 @@ function circle(pts) {
 }
 
 /** The circle most ray ends agree on; the rays that hit the pen or the card disagree. Seeded, so every build fits the same. */
-function ransac(pts) {
+export function ransac(pts) {
   let best = null, most = -1, seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let it = 0; it < 800; it++) {

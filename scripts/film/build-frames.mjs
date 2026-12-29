@@ -11,12 +11,13 @@ import { mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
-import { hatchAlphas } from "./hatch.mjs";
+import { circle, hatchAlphas, ransac } from "./hatch.mjs";
 
 const FPS = 12; // frame i shows the take at (i - 1) / 12 s
 const LAST = 243; // 20.17 s: the porthole ring has left the picture by 20.02 s, so this one is empty. Odd, so phones get it too
 const CROSSES = [17.5, 17.75]; // seconds: the tracking crosses on the dark pane are painted out over these, once the props in front of it have passed
 const GLASS = [17.75, 18.25]; // seconds: then the pane fades out
+const PANE = [232, 238]; // frames: the cut closes in from inside the dark seal to the green pane itself, so the seal stays in the picture to the end
 const SETS = {
   desktop: { step: 1, budget: 20e6 },
   phone: { step: 2, budget: 8e6 }, // the middle 9:16 of the frame
@@ -50,6 +51,41 @@ function reach(data, W, H, dx, dy) {
   return last;
 }
 
+/** The circle of the green pane: where the last green lies along 360 rays, leaving out those that run off the picture. */
+function greenPane(data, W, H) {
+  const ends = [];
+  for (let a = 0; a < 360; a++) {
+    const dx = Math.cos((a / 180) * Math.PI), dy = Math.sin((a / 180) * Math.PI);
+    let last = 0, k = 0;
+    for (; ; k++) {
+      const x = Math.round(W / 2 + dx * k), y = Math.round(H / 2 + dy * k);
+      if (x < 0 || y < 0 || x >= W || y >= H) break;
+      const i = (y * W + x) * 3;
+      if (data[i + 1] - Math.max(data[i], data[i + 2]) > 60) last = k;
+    }
+    if (k - last > 12) ends.push([W / 2 + dx * last, H / 2 + dy * last]);
+  }
+  if (ends.length < 12) return null; // the seal has left the picture
+  const [x, y, r] = ransac(ends);
+  return circle(ends.filter(([px, py]) => Math.abs(Math.hypot(px - x, py - y) - r) < 4));
+}
+
+/** Takes the tracking crosses off the dark seal around the pane: at each distance from it, anything lighter than most of that ring becomes the ring's own colour. */
+function cleanSeal(data, W, H, [cx, cy, r]) {
+  const rings = new Map();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const d = Math.round(Math.hypot(x - cx, y - cy));
+    if (d < r - 4 || d > r * 1.25) continue;
+    if (!rings.has(d)) rings.set(d, []);
+    rings.get(d).push((y * W + x) * 3);
+  }
+  for (const at of rings.values()) {
+    const [red, green, blue] = [0, 1, 2].map((c) => at.map((i) => data[i + c]).sort((a, b) => a - b)[at.length >> 1]);
+    if (Math.max(red, green, blue) > 70) continue; // the pane, or the metal past the seal
+    for (const i of at) if (Math.max(data[i], data[i + 1], data[i + 2]) > Math.max(red, green, blue) + 14) [data[i], data[i + 1], data[i + 2]] = [red, green, blue];
+  }
+}
+
 /** The frame with the porthole glass cut out of its alpha, as raw RGBA. */
 async function keyed(frame) {
   const W = 1920, H = 1080;
@@ -61,7 +97,15 @@ async function keyed(frame) {
   const paint = ramp(CROSSES), fade = ramp(GLASS);
   // The porthole grows from the middle: measured on each frame, slightly inside the pane so the rim keeps its seal.
   const left = reach(data, W, H, -1, 0), right = reach(data, W, H, 1, 0);
-  const cx = W / 2 + (right - left) / 2, cy = H / 2, r = ((left + right) / 2) * 0.92;
+  let cx = W / 2 + (right - left) / 2, cy = H / 2, r = ((left + right) / 2) * 0.92;
+  const close = Math.min(1, Math.max(0, (frame - PANE[0]) / (PANE[1] - PANE[0])));
+  if (close > 0) {
+    // The seal is as dark as the unlit pane, so `reach` runs through it, and off the picture on the last frames.
+    const pane = greenPane(data, W, H);
+    if (!pane) return out;
+    cleanSeal(data, W, H, pane);
+    [cx, cy, r] = [cx, cy, r].map((v, i) => v + (pane[i] - v) * close);
+  }
   for (let i = 0; i < W * H; i++) {
     let red = data[i * 3], green = data[i * 3 + 1], blue = data[i * 3 + 2], alpha = 255;
     if (paint > 0) {

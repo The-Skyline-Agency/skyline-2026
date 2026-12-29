@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { open } from "./open";
 
 const ACCENT = "rgb(195, 242, 107)";
 /** Puts the top of an element at the top of the window, plus some viewports. */
@@ -75,7 +76,11 @@ test.describe("collage", () => {
       const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       await goTo(page, "#solves", -0.6);
       expect(await overflow()).toBeLessThanOrEqual(0);
-      await goTo(page, "#solves");
+      // The tiles have landed once the middle of the section is at the middle of the window.
+      await page.locator("#solves").evaluate((el) => {
+        const { top, height } = el.getBoundingClientRect();
+        window.scrollTo({ top: scrollY + top + (height - innerHeight) / 2, behavior: "instant" });
+      });
       await page.waitForTimeout(300);
       const tiles = page.locator("#solves [data-tile]");
       await expect(tiles).toHaveCount(9);
@@ -94,7 +99,7 @@ test.describe("collage", () => {
 
 test.describe("work", () => {
   test("the buttons move one card and stop at the ends", async ({ page }) => {
-    await page.goto("/");
+    await open(page);
     const slider = page.getByTestId("slider");
     const previous = page.getByRole("button", { name: "Previous project" });
     const next = page.getByRole("button", { name: "Next project" });
@@ -163,14 +168,15 @@ test.describe("pixel seams", () => {
     page.locator(`#${id}`).evaluate((el, a) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - a * innerHeight, behavior: "instant" }), at);
 
   for (const id of ["services", "solves"]) {
-    test(`the top of ${id} breaks into square pixels of its own colour that fill in as it rises`, async ({ page }) => {
+    test(`the top of ${id} breaks into square pixels of its own colour that fill in as it rises`, async ({ page, isMobile }) => {
       await page.goto("/");
       const edge = page.locator(`#${id} [data-pixel-edge]`);
       const cells = edge.locator("> *");
-      const total = await cells.count();
-      expect(total).toBe(17 * 6); // 17 big tiles across, six rows so its top thins out into scattered pixels
+      const [columns, rows] = isMobile ? [8, 9] : [17, 6]; // enough rows that its top thins out into scattered pixels
+      const total = columns * rows;
+      await expect(cells).toHaveCount(total);
       const across = await cells.first().evaluate((cell) => cell.parentElement!.clientWidth / cell.clientWidth);
-      expect(Math.round(across)).toBe(17);
+      expect(Math.round(across)).toBe(columns);
       // It sits on the seam, above the section, in the section's colour, in square cells.
       const [edgeBox, sectionBox, cell] = await Promise.all([edge.boundingBox(), page.locator(`#${id}`).boundingBox(), cells.first().boundingBox()]);
       expect(Math.abs(edgeBox!.y + edgeBox!.height - sectionBox!.y)).toBeLessThanOrEqual(1);

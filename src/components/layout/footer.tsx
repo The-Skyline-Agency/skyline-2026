@@ -17,7 +17,7 @@ type Props = {
 /** Closing call to action, contact details and links over one dark loop, which fades in from the plain night of the section above. */
 export function Footer({ id, cta, address, columns, legal, top }: Props) {
   return (
-    <footer id={id} data-nav="light" className="relative overflow-clip bg-night text-white">
+    <footer id={id} className="relative overflow-clip bg-night text-white">
       <div aria-hidden className="absolute inset-0">
         <Parallax from={18} className="absolute inset-0">
           <LoopVideo src="/media/footer.mp4" poster="/media/footer.webp" className="absolute inset-x-0 top-[7.5%] h-[80%] mask-t-from-75% mask-b-from-70% saturate-70 contrast-120" />

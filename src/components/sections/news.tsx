@@ -10,7 +10,7 @@ const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", y
 /** Three latest posts. They are stand-ins until the blog exists, so they are articles, not links. */
 export function News({ id, tag, title, posts }: Props) {
   return (
-    <section id={id} data-nav="dark" className="bg-paper px-page pb-24 md:pb-32">
+    <section id={id} className="bg-paper px-page pb-24 md:pb-32">
       <Reveal className="flex flex-col items-start gap-6">
         <Tag>{tag}</Tag>
         <h2 className="text-section">{title}</h2>

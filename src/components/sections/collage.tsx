@@ -69,7 +69,7 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
   return (
     // Under the approach stage it slides up over the last step, which holds still (the stage keeps one spare viewport for it).
     // Clipped by clip-path, not overflow, so the pixel seam (6/17 of the width tall) can stand above the top and the tiles can drift on below the foot.
-    <section ref={section} id={id} data-nav="dark" className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-36vw_0_-100vh)] px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
+    <section ref={section} id={id} className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-36vw_0_-100vh)] px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
       <PixelEdge className="text-paper" />
       <div data-copy className="relative mx-auto flex flex-col items-center text-center md:absolute md:top-1/2 md:left-1/2 md:w-[35%] md:-translate-1/2">
         <Reveal className="flex flex-col items-center">

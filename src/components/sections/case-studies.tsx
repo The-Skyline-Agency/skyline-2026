@@ -35,7 +35,7 @@ export function CaseStudies({ id, tag, title, projects }: Props) {
   };
 
   return (
-    <section id={id} data-nav="dark" className="bg-paper py-24 md:py-32">
+    <section id={id} className="bg-paper py-24 md:py-32">
       <div className="flex flex-col gap-8 px-page md:flex-row md:items-end md:justify-between">
         <Reveal className="flex flex-col items-start gap-6">
           <Tag>{tag}</Tag>

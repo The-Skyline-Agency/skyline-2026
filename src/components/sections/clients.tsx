@@ -77,7 +77,6 @@ export function Clients({ id, tag, title, logos }: Props) {
     <section
       ref={section}
       id={id}
-      data-nav="light"
       style={{ "--tall": `${Math.round((screens + 1) * 100)}svh` } as React.CSSProperties}
       className="relative bg-night px-page py-24 text-white md:py-32 film:h-(--tall) film:p-0"
     >

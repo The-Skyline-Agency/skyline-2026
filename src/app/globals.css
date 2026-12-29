@@ -271,29 +271,50 @@ html[data-loading] .enter {
   }
 }
 
-/* Slow curtains of light along the aurora at rest (film.tsx). The pattern repeats every half of its box. */
+/* Slow curtains of light along the aurora at rest (film.tsx). The pattern repeats every half of its box.
+   The lean comes from the skew: a tilted gradient does not meet itself where it repeats, and shows a seam. */
 .shimmer {
-  background: linear-gradient(100deg, #000, #8c8c8c 11%, #1c1c1c 21%, #000 33%, #707070 45%, #000 58%, #a0a0a0 74%, #242424 86%, #000) 0 0 / 50% 100%;
-  animation: shimmer 26s linear infinite;
+  background: linear-gradient(90deg, #000, #8c8c8c 11%, #1c1c1c 21%, #000 33%, #707070 45%, #000 58%, #a0a0a0 74%, #242424 86%, #000) 0 0 / 50% 100%;
+  animation: shimmer 30s linear infinite;
 }
 @keyframes shimmer {
   from {
-    transform: translateX(-50%);
+    transform: translateX(-50%) skewX(-10deg);
+  }
+  to {
+    transform: skewX(-10deg);
   }
 }
 
-/* The sun's reflection crossing the solar panels at rest (film.tsx), then a long wait before the next. */
+/* One star of the hero's still catching the light, then resting (twinkle.tsx sets each one's pace and --peak). */
+.twinkle {
+  opacity: 0;
+  animation: twinkle 12s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,
+  16%,
+  100% {
+    opacity: 0;
+  }
+  7% {
+    opacity: var(--peak);
+  }
+}
+
+/* Sunlight climbing the solar panels at rest (film.tsx), then a wait before the next. The band runs along their rows of cells (22deg):
+   a wide warm sheen with a narrow bright core. Dodge keeps the cells dark and lets the grid lines catch the light. */
 .glint {
-  background: linear-gradient(105deg, #000 26%, #6e6e6e 42%, #bcbcbc 50%, #6e6e6e 58%, #000 74%); /* greys: dodge then brightens the copper without tinting it */
-  animation: glint 14s linear infinite;
+  background: linear-gradient(22deg, #000 42%, #14110d 44%, #3a3128 47%, #5e5142 49%, #a08c74 50%, #5e5142 50.8%, #30291f 53%, #100e0a 56%, #000 58%);
+  animation: glint 20s linear infinite;
 }
 @keyframes glint {
   0% {
-    transform: none;
-    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    transform: translateY(17%);
+    animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9);
   }
-  70%,
+  65%,
   100% {
-    transform: translateX(300%);
+    transform: translateY(-28%);
   }
 }

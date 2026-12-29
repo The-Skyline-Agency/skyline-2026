@@ -77,7 +77,7 @@ export function Approach({ steps, telemetry, chart }: Props) {
   );
 
   return (
-    <section ref={section} id={steps[0].id} data-nav="light" className="relative bg-black text-white film:h-[500svh]">
+    <section ref={section} id={steps[0].id} className="relative bg-black text-white film:h-[500svh]">
       {runs && steps.slice(1).map(({ id }, i) => <div key={id} id={id} style={{ top: `${(i + 1) * 100}svh` }} className="absolute" />)}
       <div className="film:sticky film:top-0 film:h-lvh film:overflow-clip">
         {steps.map((step, i) => {
