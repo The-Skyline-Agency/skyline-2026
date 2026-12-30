@@ -18,7 +18,7 @@ type Props = { project: Project; layout: keyof typeof layouts };
 export function ProjectCard({ project, layout }: Props) {
   const { name, title, line, year, picture, href } = project;
   const style = layouts[layout];
-  const className = `group overflow-hidden rounded-[16px] bg-white text-night ${style.card}`;
+  const className = `group relative overflow-hidden rounded-[16px] bg-white text-night ${style.card}`;
   const content = (
     <>
       <div className={`relative overflow-hidden ${style.picture}`}>

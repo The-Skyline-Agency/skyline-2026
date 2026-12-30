@@ -1,4 +1,5 @@
 import { CheckBadge } from "@/components/ui/check-badge";
+import { Count } from "@/components/ui/count";
 
 type Props = { title: string; label: string; figure: string; bars: number[]; className?: string; style?: React.CSSProperties };
 
@@ -15,10 +16,12 @@ export function StatCard({ title, label, figure, bars, className = "", style }: 
         <CheckBadge />
       </div>
       <div className="mt-6 flex items-end justify-between gap-4">
-        <span className="text-[2.5rem] leading-[0.8] font-medium tracking-[-0.05em]">{figure}</span>
+        <span className="text-[2.5rem] leading-[0.8] font-medium tracking-[-0.05em]">
+          <Count figure={figure} />
+        </span>
         <span role="img" aria-label={bars.join(" to ")} className="flex h-14 items-end gap-1.5">
           {bars.map((bar, i) => (
-            <span key={i} style={{ height: `${(bar / top) * 100}%` }} className={`w-3.5 rounded-t-[3px] ${i === bars.length - 1 ? "bg-accent" : "bg-accent/35"}`} />
+            <span key={i} data-bar style={{ height: `${(bar / top) * 100}%` }} className={`w-3.5 origin-bottom rounded-t-[3px] ${i === bars.length - 1 ? "bg-accent" : "bg-accent/35"}`} />
           ))}
         </span>
       </div>

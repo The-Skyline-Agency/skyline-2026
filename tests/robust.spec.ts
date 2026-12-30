@@ -122,8 +122,7 @@ test("frames lost to a dropped connection are fetched again", async ({ page }) =
 });
 
 test("a quick resize never leaves the cover or a hidden stone behind", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByTestId("preloader")).toBeHidden();
+  await open(page);
   const { width, height } = page.viewportSize()!;
   await page.setViewportSize({ width, height: 500 });
   await page.waitForTimeout(200);
@@ -136,8 +135,7 @@ test("a quick resize never leaves the cover or a hidden stone behind", async ({ 
 test("the ripple loop never covers the film after the window widens", async ({ page, isMobile }) => {
   test.skip(isMobile);
   await page.setViewportSize({ width: 900, height: 900 });
-  await page.goto("/");
-  await expect(page.getByTestId("preloader")).toBeHidden();
+  await open(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator("[data-loop]")).toHaveCount(1);
   await goTo(page, 2.6);
@@ -180,9 +178,12 @@ test("switching on reduced motion stops what is already moving", async ({ page }
   await goTo(page, 0.1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(playing).toBe(0);
-  const settled = await picture();
-  await page.waitForTimeout(400);
-  expect(await picture()).toBe(settled);
+  // The page falls back to its stacked layout first, which resizes the canvas once.
+  await expect.poll(async () => {
+    const settled = await picture();
+    await page.waitForTimeout(400);
+    return (await picture()) === settled;
+  }).toBe(true);
   await expect(page.locator("html.lenis")).toHaveCount(0);
   await under(page, "#contact");
   await page.waitForTimeout(500);

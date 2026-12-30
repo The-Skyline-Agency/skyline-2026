@@ -30,6 +30,20 @@ test.describe("services", () => {
     await expect(cards.nth(1)).toBeFocused();
     await expect(fill(1)).toHaveCSS("clip-path", /^circle\(150% at/);
   });
+
+  test("side by side, the second card rises past the first; stacked, it keeps its place", async ({ page, isMobile }) => {
+    await open(page);
+    /** How far the second card sits below its place, with its place that share of the window from the top. */
+    const below = async (share: number) => {
+      await goTo(page, "#grow", -share);
+      await page.waitForTimeout(1000); // the panel's entrance
+      return page.locator("#grow").evaluate((el) => el.querySelector("a")!.getBoundingClientRect().top - el.getBoundingClientRect().top);
+    };
+    const [entering, leaving] = [await below(0.7), await below(-0.4)];
+    if (isMobile) return expect([entering, leaving]).toEqual([0, 0]);
+    expect(entering).toBeGreaterThan(50);
+    expect(leaving).toBeLessThan(-50);
+  });
 });
 
 test("about is an ordered list of four", async ({ page }) => {
@@ -38,23 +52,75 @@ test("about is an ordered list of four", async ({ page }) => {
 });
 
 test.describe("approach", () => {
-  test("is five viewports tall, the last one under the collage, and shows one step at a time", async ({ page }) => {
+  test("is five viewports tall, the last one under the collage", async ({ page }) => {
     await page.goto("/");
     const height = await page.locator("#approach").evaluate((el) => el.getBoundingClientRect().height / innerHeight);
     expect(height).toBeCloseTo(5, 1);
-    // The collage slides up over the last step, which holds still, like Services over the film.
+    // The collage slides up over the last picture, which holds still, like Services over the film.
     const overlap = await page.evaluate(() => (document.querySelector("#approach")!.getBoundingClientRect().bottom - document.querySelector("#solves")!.getBoundingClientRect().top) / innerHeight);
     expect(overlap).toBeCloseTo(1, 1);
-    const steps = page.locator("[data-step]");
-    await expect(steps).toHaveCount(4);
-    for (let active = 0; active < 4; active++) {
-      await goTo(page, "#approach", active);
-      for (let i = 0; i < 4; i++) {
-        // The pieces of a step fade, not the step itself: its heading stands for them.
-        await expect(steps.nth(i).getByRole("heading")).toHaveCSS("opacity", i === active ? "1" : "0");
-        await expect(steps.nth(i)).toHaveCSS("pointer-events", i === active ? "auto" : "none");
-      }
+    await expect(page.locator("#approach [data-step]")).toHaveCount(4);
+  });
+
+  test("the words scroll with the page while the pictures stay pinned", async ({ page }) => {
+    await open(page);
+    const picture = page.locator("#approach [data-picture]");
+    await expect(picture).toHaveCount(4);
+    const heading = page.locator("[data-step]").nth(1).getByRole("heading");
+    const top = async (at: number) => {
+      await goTo(page, "#approach", at);
+      await expect(heading).toHaveCSS("opacity", "1");
+      return { words: (await heading.boundingBox())!.y, hand: (await picture.nth(1).boundingBox())!.y };
+    };
+    const [before, after] = [await top(0.8), await top(1.2)];
+    expect(before.words - after.words).toBeCloseTo(0.4 * page.viewportSize()!.height, -1);
+    expect(after.hand).toBeCloseTo(before.hand, 0);
+    // The last words scroll off too, over a picture that stays while the collage's pixels fill in.
+    const last = page.locator("[data-step]").nth(3);
+    await goTo(page, "#approach", 3.6);
+    expect((await last.boundingBox())!.y).toBeCloseTo(-0.6 * page.viewportSize()!.height, -1);
+    expect(Math.abs((await picture.nth(3).boundingBox())!.y)).toBeLessThanOrEqual(1);
+  });
+
+  test("the design labels hold on to the hand, inside the window, and only while it is out", async ({ page, isMobile }) => {
+    await open(page);
+    const labels = page.locator("#approach [data-spot]");
+    await goTo(page, "#approach", 1);
+    await expect(labels).toHaveText(["Branding", "User experience", "Web development"]);
+    for (const label of await labels.all()) {
+      await expect(label).toBeVisible();
+      const box = (await label.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+      if (isMobile) expect(box.y + box.height).toBeLessThanOrEqual((await page.locator("[data-step]").nth(1).getByRole("heading").boundingBox())!.y);
     }
+    await goTo(page, "#approach", 1.5);
+    await expect(labels.first()).toBeHidden();
+  });
+
+  test("the telemetry graphics draw with the scroll, both ways, and stand complete at rest", async ({ page, isMobile }) => {
+    await open(page);
+    const cards = page.getByTestId("cards");
+    const clients = cards.locator("[data-count]").first();
+    const sweep = async () => Number(await cards.locator("[data-sweep]").getAttribute("width"));
+    await goTo(page, "#approach", 1.4);
+    await expect(clients).toHaveText("0+");
+    expect(await sweep()).toBe(0);
+    await goTo(page, "#approach", 1.74);
+    await expect(clients).toHaveText("50+");
+    expect(await sweep()).toBeCloseTo(140, -1);
+    await goTo(page, "#approach", 2);
+    await expect(clients).toHaveText("100+");
+    expect(await sweep()).toBe(280);
+    if (!isMobile) {
+      await expect(cards.locator("[data-count]").last()).toHaveText("3X");
+      await expect(cards.getByText("+18 in 2026")).toHaveCSS("opacity", "1");
+    }
+    await goTo(page, "#approach", 1.4);
+    await expect(clients).toHaveText("0+");
+    // Switched off, the cards are whole again.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(clients).toHaveText("100+");
+    expect(await sweep()).toBe(280);
   });
 
   for (const [anchor, step] of [["approach-design", 1], ["approach-growth", 2]] as const) {
@@ -68,6 +134,30 @@ test.describe("approach", () => {
 });
 
 test.describe("collage", () => {
+  test("one line runs from just under the text to the About heading; phones keep it below the tiles", async ({ page, isMobile }) => {
+    await page.goto("/");
+    const line = page.locator("[data-line]:visible");
+    await expect(line).toHaveCount(1);
+    const [lineBox, copy, about] = await Promise.all([line, page.locator("#solves [data-copy]"), page.locator("#about")].map(async (el) => (await el.boundingBox())!));
+    if (!isMobile) expect(lineBox.y - copy.y - copy.height).toBeCloseTo(72, 0);
+    else expect(lineBox.y).toBeCloseTo(about.y, 0);
+    expect(lineBox.y + lineBox.height).toBeCloseTo(about.y + (isMobile ? 160 : 224), 0);
+    await expect(page.locator("#solves figcaption")).toHaveCount(0);
+    /** How much of the line is drawn with a point of it (0 its top, 1 its foot) that share of the window from the top. */
+    const drawn = async (point: number, share: number) => {
+      await line.evaluate((el, [p, s]) => {
+        const { top, height } = el.getBoundingClientRect();
+        window.scrollTo({ top: scrollY + top + p * height - s * innerHeight, behavior: "instant" });
+      }, [point, share]);
+      await page.waitForTimeout(300);
+      return line.evaluate((el) => el.firstElementChild!.getBoundingClientRect().height / (el.firstElementChild as HTMLElement).offsetHeight);
+    };
+    expect(await drawn(0, 1)).toBeLessThan(0.02);
+    expect(await drawn(0, 0.9)).toBeGreaterThan(0.05);
+    expect(await drawn(1, 0.55)).toBeLessThan(1);
+    expect(await drawn(1, 0.5)).toBeCloseTo(1, 1);
+  });
+
   for (const width of [1000, 1440, 1920]) {
     test(`tiles rest clear of the text at ${width} wide`, async ({ page, isMobile }) => {
       test.skip(!!isMobile);
@@ -108,8 +198,10 @@ test.describe("work", () => {
     await next.click();
     await expect(previous).toBeEnabled();
     await expect(slider.getByRole("listitem").nth(1)).toBeInViewport({ ratio: 0.5 });
-    await page.waitForTimeout(700);
-    await next.click();
+    for (let card = 2; card < 5; card++) {
+      await page.waitForTimeout(700);
+      await next.click();
+    }
     await expect(next).toBeDisabled();
     await previous.click();
     await expect(next).toBeEnabled();
@@ -124,15 +216,14 @@ test.describe("work", () => {
     await expect.poll(() => slider.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   });
 
-  test("projects open the live site in a new tab, except the one without an address", async ({ page }) => {
+  test("projects open the live site in a new tab", async ({ page }) => {
     await page.goto("/");
-    const links = page.locator("#work a");
-    await expect(links).toHaveCount(2); // the case studies only: the old More work grid is now News
+    const links = page.locator("#work li a");
+    await expect(links).toHaveCount(5); // the case studies only: the old More work grid is now News
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute("target", "_blank");
       await expect(link).toHaveAttribute("rel", /noopener/);
     }
-    await expect(page.locator("#work a", { hasText: "Dymatize" })).toHaveCount(0);
   });
 
   test("#work shows its heading below the nav", async ({ page }) => {
@@ -172,7 +263,7 @@ test.describe("pixel seams", () => {
       await page.goto("/");
       const edge = page.locator(`#${id} [data-pixel-edge]`);
       const cells = edge.locator("> *");
-      const [columns, rows] = isMobile ? [8, 9] : [17, 6]; // enough rows that its top thins out into scattered pixels
+      const [columns, rows] = isMobile ? [8, 6] : [17, 4]; // enough rows that its top thins out into scattered pixels
       const total = columns * rows;
       await expect(cells).toHaveCount(total);
       const across = await cells.first().evaluate((cell) => cell.parentElement!.clientWidth / cell.clientWidth);
@@ -181,6 +272,9 @@ test.describe("pixel seams", () => {
       const [edgeBox, sectionBox, cell] = await Promise.all([edge.boundingBox(), page.locator(`#${id}`).boundingBox(), cells.first().boundingBox()]);
       expect(Math.abs(edgeBox!.y + edgeBox!.height - sectionBox!.y)).toBeLessThanOrEqual(1);
       expect(Math.abs(cell!.width - cell!.height)).toBeLessThanOrEqual(1);
+      // Where the section clips itself, the clip leaves room for the whole band.
+      const clip = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).clipPath);
+      if (clip !== "none") expect(-parseFloat(clip.replace("inset(", ""))).toBeGreaterThanOrEqual(edgeBox!.height);
       const colour = await page.locator(`#${id}`).evaluate((el) => getComputedStyle(el).backgroundColor);
       await expect(cells.first()).toHaveCSS("background-color", colour);
       await seamAt(page, id, 1.05); // still below the window

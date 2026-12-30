@@ -15,9 +15,10 @@ function fillTimes(columns: number, rows: number) {
   return raw.map((at) => (at / Math.max(...raw)) * 0.999);
 }
 
-// Wide: 17 across, 6 deep, so its top thins out into scattered pixels. Phones: fewer, bigger cells in a deeper band.
-const WIDE = { columns: 17, fillAt: fillTimes(17, 6) };
-const PHONE = { columns: 8, fillAt: fillTimes(8, 9) };
+// Deep enough for its top to thin out into scattered pixels, and no deeper: once full, the band is empty space above the section.
+// Phones: fewer, bigger cells. The collage clips itself to these depths (4/17 and 6/8 of the width).
+const WIDE = { columns: 17, fillAt: fillTimes(17, 4) };
+const PHONE = { columns: 8, fillAt: fillTimes(8, 6) };
 
 type Props = { className?: string };
 

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { GrowLine } from "@/components/ui/grow-line";
 import { LoopVideo } from "@/components/ui/loop-video";
 import { PixelEdge } from "@/components/ui/pixel-edge";
 import { Reveal } from "@/components/ui/reveal";
@@ -16,7 +17,7 @@ type Props = {
   title: string;
   text: string;
   stats: Stat[];
-  /** Four, each with its name on a chip. One with a video loops it over a still of its first frame. */
+  /** Four. One with a video loops it over a still of its first frame. */
   projects: { name: string; picture: Pick<Picture, "src" | "alt">; video?: { src: string; poster: string } }[];
   /** Two decorative close-ups; one with a video loops it over its still. */
   macros: { src: string; video?: string }[];
@@ -55,8 +56,8 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
         for (const tile of gsap.utils.toArray<HTMLElement>("[data-tile]")) {
           const x = Number(tile.dataset.x) * reach;
           const y = Number(tile.dataset.y) * reach;
-          // The heading (just above the section's middle) meets the screen's middle at about 0.48: the tiles land then, at an even pace so they do not look done early.
-          line.fromTo(tile, { x: `${x}vw`, y: `${y}vh` }, { x: 0, y: 0, duration: 0.48, ease: "none" }, 0);
+          // The tiles land a little before the heading meets the screen's middle (about 0.48), so they fill the empty space the pixels leave above it.
+          line.fromTo(tile, { x: `${x}vw`, y: `${y}vh` }, { x: 0, y: 0, duration: 0.4, ease: "none" }, 0);
           line.to(tile, { x: `${x * 0.25}vw`, y: `${y * 0.25}vh`, duration: 0.4, ease: "power1.in" }, 0.6);
         }
       });
@@ -67,16 +68,19 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
   const tile = ([x, y]: number[], at: string) => ({ "data-tile": "", "data-x": x, "data-y": y, className: `relative md:absolute ${at}` });
 
   return (
-    // Under the approach stage it slides up over the last step, which holds still (the stage keeps one spare viewport for it).
-    // Clipped by clip-path, not overflow, so the pixel seam (6/17 of the width tall) can stand above the top and the tiles can drift on below the foot.
-    <section ref={section} id={id} className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-36vw_0_-100vh)] px-page py-24 film:-mt-[100svh] md:h-[max(1053px,73vw)] md:py-0">
+    // Under the approach stage it slides up over the last picture, which holds still (the stage keeps one spare viewport for it).
+    // Clipped by clip-path, not overflow, so the pixel seam (6/8 of the width tall on phones, 4/17 on wide screens) can stand above the top and the tiles can drift on below the foot.
+    <section ref={section} id={id} className="relative z-10 overflow-x-clip bg-paper [clip-path:inset(-76vw_0_-100vh)] md:[clip-path:inset(-24vw_0_-100vh)] px-page pt-16 pb-24 film:-mt-[100svh] md:[--height:max(950px,66vw)] md:h-(--height) md:py-0">
       <PixelEdge className="text-paper" />
-      <div data-copy className="relative mx-auto flex flex-col items-center text-center md:absolute md:top-1/2 md:left-1/2 md:w-[35%] md:-translate-1/2">
+      {/* Centred by margins, not a transform: the line's scroll timeline would not see the shift and start late. */}
+      <div data-copy className="relative mx-auto flex flex-col items-center text-center md:absolute md:inset-0 md:m-auto md:h-fit md:w-[35%]">
         <Reveal className="flex flex-col items-center">
           <Tag>{tag}</Tag>
           <h2 className="text-card mt-6">{title}</h2>
           <p className="text-lead mt-5 max-w-[34ch] leading-[1.1] text-balance">{text}</p>
         </Reveal>
+        {/* Wide screens: from under the text to the About heading, past this section's foot by the space About leaves (14rem, its md:h-56). */}
+        <GrowLine className="absolute top-[calc(100%+72px)] bottom-[calc(50%-var(--height)/2-14rem)] left-1/2 hidden md:flex" />
       </div>
       {/* Wide screens: the tiles' own frame, cut at the top so none flies in over the section above, open below so none is cut off as they leave. */}
       <div className="mt-12 grid grid-flow-dense grid-cols-2 gap-2 md:pointer-events-none md:absolute md:inset-0 md:mt-0 md:block md:[clip-path:inset(0_0_-100vh)]">
@@ -87,7 +91,6 @@ export function Collage({ id, tag, title, text, stats, projects, macros }: Props
             ) : (
               <Image src={picture.src} alt={picture.alt} fill sizes="(min-width: 1000px) 20vw, 100vw" className="rounded-[12px] object-cover" />
             )}
-            <figcaption className="text-label absolute bottom-3 left-3 rounded-[4px] bg-white px-2 py-1.5 text-[0.75rem]">{name}</figcaption>
           </figure>
         ))}
         {macros.map(({ src, video }, i) => (

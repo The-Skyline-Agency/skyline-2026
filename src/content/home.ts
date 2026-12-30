@@ -164,6 +164,8 @@ export const about = {
 export const caseStudies = {
   tag: "Case studies",
   title: "Missions we've flown: brands that found their look, lifted off and kept climbing.",
+  /** Stays on the section until the page with all case studies exists. */
+  all: { label: "View all", href: "#work" },
 };
 
 export const clients = {

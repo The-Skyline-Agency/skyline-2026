@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/ui/project-card";
 import { Reveal } from "@/components/ui/reveal";
 import { Tag } from "@/components/ui/tag";
-import type { Project } from "@/content/types";
+import type { Action, Project } from "@/content/types";
 import { prefersReduced } from "@/lib/motion";
 
-type Props = { id: string; tag: string; title: string; projects: Project[] };
+type Props = { id: string; tag: string; title: string; all: Action; projects: Project[] };
 
 /** A row of wide cards that scrolls natively, so touch, trackpad and arrow keys work by themselves. */
-export function CaseStudies({ id, tag, title, projects }: Props) {
+export function CaseStudies({ id, tag, title, all, projects }: Props) {
   const row = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
 
@@ -40,6 +41,7 @@ export function CaseStudies({ id, tag, title, projects }: Props) {
         <Reveal className="flex flex-col items-start gap-6">
           <Tag>{tag}</Tag>
           <h2 className="text-section max-w-[19ch]">{title}</h2>
+          <Button action={all} className="mt-2" />
         </Reveal>
         <div className="flex gap-2">
           <RoundButton label="Previous project" disabled={ends.start} onClick={() => move(-1)} className="rotate-180" />

@@ -1,13 +1,13 @@
+import { GrowLine } from "@/components/ui/grow-line";
 import { Reveal } from "@/components/ui/reveal";
 
 /** A line grows down into the statement, with numbered claims below it. */
 export function About({ id, title, points }: { id: string; title: string; points: string[] }) {
   return (
     <section id={id} className="bg-paper px-page pb-24 md:pb-32">
-      {/* Line and dot share one scroll timeline: the dot pops in only once the line has reached it. */}
-      <div aria-hidden className="mx-auto flex h-40 w-px flex-col items-center [view-timeline-name:--about-line] md:h-56">
-        <div className="w-px grow origin-top bg-night motion-safe:[animation:grow-down_linear_both] motion-safe:[animation-timeline:--about-line] motion-safe:[animation-range:entry_60%_cover_55%]" />
-        <div className="size-2.5 shrink-0 rounded-full bg-night motion-safe:[animation:dot-in_ease-out_both] motion-safe:[animation-timeline:--about-line] motion-safe:[animation-range:cover_55%_cover_58%]" />
+      {/* On wide screens the collage above draws the line, from under its text down through this space. */}
+      <div className="h-40 md:h-56">
+        <GrowLine className="mx-auto flex h-full md:hidden" />
       </div>
       <Reveal as="h2" className="text-section mx-auto mt-8 max-w-[30ch] text-center">
         {title}

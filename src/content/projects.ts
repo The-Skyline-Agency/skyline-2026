@@ -1,17 +1,59 @@
 import type { Project } from "./types.ts";
 
-/** The first three are the case study slider. */
+/** The first five are the case study slider. */
 export const projects: Project[] = [
   {
-    slug: "airly",
-    name: "Airly",
-    title: "Climate Friendly Snacking, Made Fun",
-    line: "3D, photography, social, website",
-    year: 2021,
-    href: "https://airlyfoods.com",
+    slug: "axl-rose",
+    name: "Axl Rose",
+    title: "The Official Home of a Rock Icon",
+    line: "Design, development, SEO",
+    year: 2024,
+    href: "https://www.axlrose.com",
     picture: {
-      src: "/work/airly.jpg",
-      alt: "Boxes of Airly oat clusters with chocolate and cheddar crackers spread on a blue table",
+      src: "/work/axl-rose.webp",
+      alt: "Singer in tinted glasses and a dark velvet jacket performing with a microphone",
+      width: 1200,
+      height: 900,
+    },
+  },
+  {
+    slug: "bodybuilding",
+    name: "Bodybuilding.com",
+    title: "The World's Largest Fitness Destination",
+    line: "3D, design, development",
+    year: 2026,
+    href: "https://www.bodybuilding.com",
+    picture: {
+      src: "/work/bodybuilding-straps.jpg",
+      alt: "Tattooed lifter in a black Bodybuilding.com T-shirt wrapping a strap around one wrist in a dim gym",
+      width: 2000,
+      height: 1574,
+    },
+  },
+  {
+    slug: "scooter-braun",
+    name: "Scooter Braun",
+    title: "Music, Film, Tech and Giving in One Place",
+    line: "Branding, design, development, SEO",
+    year: 2024,
+    href: "https://www.scooterbraun.com",
+    picture: {
+      src: "/work/scooter-braun.jpg",
+      alt: "Smiling man with short dark hair in a white T-shirt against a pale wall",
+      width: 1300,
+      height: 1024,
+    },
+  },
+  {
+    slug: "andrew-callaghan",
+    name: "Andrew Callaghan",
+    title: "Digital journalism experience",
+    line: "Design, development, SEO, video",
+    year: 2023,
+    href: "https://www.andrew-callaghan.com",
+    picture: {
+      src: "/work/andrew-callaghan.jpg",
+      alt: "Young man in a cap and tan jacket collaged onto a cartoon city with a smiling flower",
       width: 2048,
       height: 2048,
     },
@@ -28,6 +70,20 @@ export const projects: Project[] = [
       alt: "Tattooed drummer in a black beanie and T-shirt sitting at a drum kit",
       width: 2048,
       height: 1151,
+    },
+  },
+  {
+    slug: "airly",
+    name: "Airly",
+    title: "Climate Friendly Snacking, Made Fun",
+    line: "3D, photography, social, website",
+    year: 2021,
+    href: "https://airlyfoods.com",
+    picture: {
+      src: "/work/airly.jpg",
+      alt: "Boxes of Airly oat clusters with chocolate and cheddar crackers spread on a blue table",
+      width: 2048,
+      height: 2048,
     },
   },
   {
@@ -71,20 +127,6 @@ export const projects: Project[] = [
       height: 2048,
     },
   },
-  {
-    slug: "andrew-callaghan",
-    name: "Andrew Callaghan",
-    title: "Digital journalism experience",
-    line: "Design, development, SEO, video",
-    year: 2023,
-    href: "https://www.andrew-callaghan.com",
-    picture: {
-      src: "/work/andrew-callaghan.jpg",
-      alt: "Young man in a cap and tan jacket collaged onto a cartoon city with a smiling flower",
-      width: 2048,
-      height: 2048,
-    },
-  },
 ];
 
-export const caseStudyProjects = projects.slice(0, 3);
+export const caseStudyProjects = projects.slice(0, 5);
