@@ -16,6 +16,6 @@ test("copy has no dashes, emojis or the 3D figure's name", () => {
   assert.doesNotMatch(all, /\bnova\b/i);
 });
 
-test("only Dymatize has no link", () => {
-  assert.deepEqual(projects.filter((p) => !p.href).map((p) => p.slug), ["dymatize"]);
+test("clients whose site is offline or no longer ours have no link", () => {
+  assert.deepEqual(projects.filter((p) => !p.href).map((p) => p.slug), ["airly", "dymatize", "sophie-brussaux"]);
 });

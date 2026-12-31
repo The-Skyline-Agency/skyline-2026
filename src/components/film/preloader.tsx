@@ -26,9 +26,9 @@ const HEXAGON = "M50 6 88 28v44L50 94 12 72V28Z";
 
 let lifted = false; // once per visit: rotation restarts the film, and it must not cover the page again
 
-/** Waits for every video and picture on the page. Off-screen loops are set to load now rather than when scrolled to. */
+/** Waits for every video and picture on the page, but not for a video in a closed popup. Off-screen loops are set to load now rather than when scrolled to. */
 function trackMedia() {
-  const items: (HTMLVideoElement | HTMLImageElement)[] = [...document.querySelectorAll("video"), ...document.images];
+  const items: (HTMLVideoElement | HTMLImageElement)[] = [...document.querySelectorAll<HTMLVideoElement>("video:not(dialog video)"), ...document.images];
   if (!items.length) return reportLoad("media", 1);
   let settled = 0;
   const settle = () => reportLoad("media", ++settled / items.length);
@@ -59,6 +59,7 @@ function trackMedia() {
 /**
  * Covers the page until the film frames, Nova, the videos, the pictures and the fonts are in, like Alethia's:
  * a white hexagon in the middle with the Skyline S inside, filling from the bottom as the page loads.
+ * Coming from another page of the site, the pixels of page-transition.tsx already cover the page: they stay until everything is in, and the logo never shows.
  * Only where the film runs. Without JavaScript, with reduced motion or on short screens it never shows,
  * and CSS lifts it after the ceiling anyway, so a script that dies cannot leave it up.
  */
@@ -79,18 +80,28 @@ export function Preloader({ waitFor }: { waitFor: string }) {
     const root = document.documentElement;
     root.dataset.loading = "";
     window.dispatchEvent(new Event("loading:start"));
+    const covered = "arriving" in root.dataset;
+    if (covered) queueMicrotask(() => setPhase("gone"));
 
     let full: ReturnType<typeof setTimeout> | undefined;
     let release: ReturnType<typeof setTimeout> | undefined;
     // Loaded: wait for the S to stand complete in its loop (the first one at the earliest), stop it there, then lift.
     const update = () => {
       if (loadProgress() < 0.999 || full) return;
+      if (covered) return finish();
       const writing = pen.current?.getAnimations()[0];
       const at = Number(writing?.currentTime ?? 0);
       const next = Math.max(WRITTEN * LOOP, Math.ceil((at - WRITTEN * LOOP) / LOOP) * LOOP + WRITTEN * LOOP);
       full = setTimeout(finish, next - at);
     };
     const finish = () => {
+      if (covered) {
+        if (lifted) return;
+        lifted = true;
+        delete root.dataset.loading;
+        window.dispatchEvent(new Event("loading:end"));
+        return;
+      }
       // Freeze the S and the hexagon's beat where they are, so they fade out as they stand rather than jump to rest.
       icon.current?.getAnimations({ subtree: true }).forEach((animation) => animation.pause());
       lifted = true;

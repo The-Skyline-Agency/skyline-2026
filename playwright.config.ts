@@ -7,7 +7,10 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   reporter: "line",
-  use: { baseURL: `http://localhost:${PORT}`, channel: "chrome" },
+  use: { baseURL: `http://localhost:${PORT}`, channel: "chrome",
+    // Cookies already answered, so the notice covers nothing. tests/popups.spec.ts starts without this.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: "skyline-consent", value: `denied:${Date.now()}` }] }] },
+  },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     { name: "phone", use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } },

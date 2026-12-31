@@ -7,7 +7,7 @@ import { Wordmark } from "@/components/ui/wordmark";
 import type { Action, NavItem } from "@/content/types";
 import { MobileMenu } from "./mobile-menu";
 
-type Props = { items: NavItem[]; talk: Action };
+type Props = { items: NavItem[]; talk: Action; /** Where the logo goes: the top of the homepage, from wherever this is. */ home?: string };
 
 const layer = "fixed top-0 z-50 flex h-[70px] items-center px-page transition-[translate] duration-300 ease-out group-focus-within/bar:translate-y-0 motion-reduce:translate-y-0";
 
@@ -15,7 +15,7 @@ const layer = "fixed top-0 z-50 flex h-[70px] items-center px-page transition-[t
  * Fixed bar with no ground of its own. The logo and links blend with whatever is under them, white over dark and dark over light.
  * The lime buttons sit in a second layer, because blending would turn them purple. Both slide away while the page scrolls down and back on the way up.
  */
-export function Nav({ items, talk }: Props) {
+export function Nav({ items, talk, home = "#main" }: Props) {
   const [away, setAway] = useState(false);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function Nav({ items, talk }: Props) {
         Skip to content
       </a>
       <header className={`${layer} inset-x-0 text-white mix-blend-difference ${slide}`}>
-        <a href="#main" aria-label="Skyline, back to top" className="enter py-3 [--enter:150ms]">
+        <a href={home} aria-label={home === "#main" ? "Skyline, back to top" : "Skyline, home"} className="enter py-3 [--enter:150ms]">
           <Wordmark className="h-5 w-auto" />
         </a>
         <nav aria-label="Main" className="absolute left-1/2 hidden -translate-x-1/2 md:block">

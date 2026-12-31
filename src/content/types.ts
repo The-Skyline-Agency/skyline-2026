@@ -1,5 +1,5 @@
 /** http(s) links open in a new tab; everything else stays on the page. */
-export type Action = { label: string; href: string };
+export type Action = { label: string; href: string; /** Opens the contact popup (lead-popup.tsx). The href is the way in without JavaScript. */ lead?: true };
 export type NavItem = Action & { children?: Action[] };
 export type Picture = { src: string; alt: string; width: number; height: number };
 export type Project = {

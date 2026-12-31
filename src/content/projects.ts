@@ -78,7 +78,6 @@ export const projects: Project[] = [
     title: "Climate Friendly Snacking, Made Fun",
     line: "3D, photography, social, website",
     year: 2021,
-    href: "https://airlyfoods.com",
     picture: {
       src: "/work/airly.jpg",
       alt: "Boxes of Airly oat clusters with chocolate and cheddar crackers spread on a blue table",
@@ -119,7 +118,6 @@ export const projects: Project[] = [
     title: "Impactful art for social change",
     line: "Website",
     year: 2021,
-    href: "https://www.sophiebrussaux.com",
     picture: {
       src: "/work/sophie-brussaux.jpg",
       alt: "Artist in an orange dress sitting in front of her large colorful paintings",

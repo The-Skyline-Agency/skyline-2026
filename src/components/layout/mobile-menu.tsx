@@ -6,30 +6,18 @@ import { Wordmark } from "@/components/ui/wordmark";
 import type { Action, NavItem } from "@/content/types";
 import { useMedia } from "@/lib/use-media";
 
-const lock = (on: boolean) => {
-  document.documentElement.style.overflow = on ? "hidden" : "";
-};
-
 /** Full-screen menu under 1000px. The native dialog keeps focus inside and gives it back on close. */
 export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const wide = useMedia("(min-width: 1000px)");
 
-  // Rotating a tablet hides this menu. Left open, it would keep the page locked with no way to close it.
+  // Rotating a tablet hides this menu. Left open, it would keep the page locked (globals.css) with no way to close it.
   useEffect(() => {
-    if (!wide) return;
-    dialog.current!.close();
-    lock(false);
+    if (wide) dialog.current!.close();
   }, [wide]);
 
-  const open = () => {
-    dialog.current!.showModal();
-    lock(true);
-  };
-  const close = () => {
-    dialog.current!.close();
-    lock(false);
-  };
+  const open = () => dialog.current!.showModal();
+  const close = () => dialog.current!.close();
 
   return (
     <div className="md:hidden">
@@ -40,7 +28,6 @@ export function MobileMenu({ items, talk }: { items: NavItem[]; talk: Action }) 
         ref={dialog}
         aria-label="Menu"
         data-lenis-prevent
-        onClose={() => lock(false)}
         className="m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-night px-page pb-6 text-white transition-[opacity,translate] duration-300 ease-out open:flex motion-reduce:transition-none starting:open:-translate-y-4 starting:open:opacity-0"
       >
         <div className="flex h-[70px] shrink-0 items-center justify-between">

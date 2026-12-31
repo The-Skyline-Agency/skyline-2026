@@ -8,7 +8,7 @@ import { useMedia } from "@/lib/use-media";
  * Seeded, so server and browser agree. Each cell fills at its own point of the rise; lower rows go first,
  * and the last one lands just as the band's top leaves the window, so its straight top line never shows.
  */
-function fillTimes(columns: number, rows: number) {
+export function fillTimes(columns: number, rows: number) {
   let seed = 5;
   const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const raw = Array.from({ length: columns * rows }, (_, i) => ((rows - 1 - Math.floor(i / columns)) / (rows - 1)) * 0.55 + rand() * 0.45);

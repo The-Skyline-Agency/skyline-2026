@@ -43,6 +43,11 @@
   html {
     background: var(--color-night);
     scroll-padding-top: 70px;
+    scrollbar-width: none; /* the page still scrolls, without a bar */
+  }
+  /* Safari before 18.2 */
+  html::-webkit-scrollbar {
+    display: none;
   }
   body {
     font-family: var(--font-sans);
@@ -161,13 +166,29 @@ html:not(.js) [data-panel] {
   grid-template-rows: 1fr;
 }
 
+/* An open dialog holds the page behind it. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
 /* While the preloader covers the page: no scrolling, and entrances wait to play until it lifts. */
 html[data-loading] {
   overflow: hidden;
 }
 html[data-loading] [data-after-load],
-html[data-loading] .enter {
+html[data-loading] .enter,
+html[data-arriving] .enter {
   animation-play-state: paused;
+}
+
+/* Coming from another page: covered from the first paint until the pixels clear (page-transition.tsx). */
+html[data-arriving] [data-page-cover] {
+  display: block;
+  background: #fff;
+  pointer-events: auto;
+}
+html[data-arriving] [data-testid="preloader"] {
+  display: none;
 }
 
 /* Entrance once the preloader lifts: each piece rises out of a soft blur, in the order its --enter delay gives. */
@@ -317,4 +338,30 @@ html[data-loading] .enter {
   100% {
     transform: translateY(-28%);
   }
+}
+
+/* The review demo on the products page. Same moves and timing as the hero of reviewproof.io. */
+@keyframes demo-fly {
+  0% { opacity: 0; transform: translate(-40px, 220px) rotate(-14deg) scale(0.8); }
+  15% { opacity: 1; }
+  55% { opacity: 1; transform: translate(10px, -40px) rotate(-6deg) scale(0.95); }
+  80% { opacity: 1; transform: translate(150px, -60px) scale(1); }
+  100% { opacity: 0; transform: translate(190px, -50px) scale(0.9); }
+}
+@keyframes demo-stamp {
+  0%, 45% { opacity: 0; transform: rotate(-8deg) scale(0.4); }
+  58%, 100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+@keyframes demo-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-12px) rotate(0.5deg); }
+}
+@keyframes demo-drop {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-fly { animation: demo-fly 3.2s cubic-bezier(0.22, 1, 0.36, 1) both var(--demo-play); }
+  .demo-stamp { animation: demo-stamp 3.2s ease-out both var(--demo-play); }
+  .demo-float { animation: demo-float 6s ease-in-out infinite var(--demo-play); }
+  .demo-drop { animation: demo-drop 0.5s ease-out both; }
 }

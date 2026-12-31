@@ -102,7 +102,7 @@ export function Approach({ steps, telemetry, chart }: Props) {
 
   // Fog on black, screened over the pictures so only the fog shows. Pinned once across all four steps; stacked, each step gets its own.
   const mist = (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] overflow-hidden opacity-35 mix-blend-screen">
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] overflow-hidden mask-t-from-60% opacity-35 mix-blend-screen">
       {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by our own script */}
       <img src="/media/mist.webp" alt="" loading="lazy" className="absolute -inset-x-[15%] inset-y-0 h-full w-[130%] max-w-none object-cover object-bottom motion-safe:[animation:drift_24s_ease-in-out_infinite_alternate]" />
     </div>

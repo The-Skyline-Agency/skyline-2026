@@ -179,7 +179,12 @@ The three News posts are placeholders until the blog exists. Their pictures are 
 | `public/media/astronauts.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-astronauts-original.mp4`, 720x1280, 21 s), licence to confirm. Cropped to 720x960 at 0,160, audio removed. The still is its first frame. Replaces `macro-gills.webp` in the collage. |
 | `public/media/dymatize-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-dymatize-prewo-original.mp4`, Dymatize PRE W.O. spot, 1024x576, 10 s). Cropped to 768x576 at 126,0, no audio. The still is its first frame. Replaces the Dymatize photo in the collage only. |
 | `public/media/orbit-loop.mp4` and `.webp` | Supplied by the user 2026-12-18 (`_sky/skyline/imgs/collage-orbit-original.mp4`, 720x720, 17 s), licence to confirm. Cropped to 720x630 at 0,46, audio removed. The still is its first frame. Replaces `macro-board.webp` in the collage. |
+| `public/media/popup-astronaut.mp4` and `.webp` | Supplied by the user 2026-12-30 (`_sky/skyline/imgs/popup-astronaut-original.mp4`, 1280x720, 5 s), licence to confirm. Cropped to 640x720 at 325,0, no audio. Plays forward then backward in one file (240 frames, the two turning frames not repeated), so a plain loop has no seam. The still is its first frame. Contact popup, wide screens only. |
 
 ## Client logos
 
 `public/client-logos/*.webp`, 37 files. Cut from the company booklet (`_sky/skyline/imgs/heyzine-4ec5a97720.pdf`: the logo wall on page 11, the rest on the portfolio pages 12 to 29) by `node scripts/build-logos.mjs <pages folder>`. The pages rendered at 3840 x 2160 are in `_sky/skyline/imgs/booklet-pages`. Each logo is black ink on clear, for white blocks. Original vector files from the clients would be sharper. The names for the bird mark (Maverick by Logan Paul) and the owl mark (OVO) are read from the marks, to confirm.
+
+## Products page
+
+`public/products/`, taken on 2026-12-30 from our own products' sites. `review-*.webp` are the photos and store logo of the demo in the hero of reviewproof.io, made smaller; `review-demo.tsx` rebuilds that demo live. `reviewproof-logo.svg`, `repoply-logo.svg` and `repoply.svg` (the hero illustration) are the vectors those sites serve, with the white of the Repoply logo changed to our ink for the light ground. We animated the illustration with CSS inside the file; `repoply-still.svg` is the one without motion, for people who ask for less of it.

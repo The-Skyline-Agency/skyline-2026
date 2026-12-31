@@ -144,12 +144,12 @@ test("the ripple loop never covers the film after the window widens", async ({ p
 
 test("the open menu closes when the window grows past it", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
-  await page.goto("/");
+  await open(page);
   await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.locator("dialog")).toHaveAttribute("open", "");
+  await expect(page.locator("dialog[aria-label=Menu]")).toHaveAttribute("open", "");
   await page.setViewportSize({ width: 1180, height: 820 });
-  await expect(page.locator("dialog")).not.toHaveAttribute("open", "");
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  await expect(page.locator("dialog[aria-label=Menu]")).not.toHaveAttribute("open", "");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).not.toBe("hidden");
 });
 
 test("every approach step can be reached by Tab and is there for screen readers", async ({ page, isMobile }) => {

@@ -7,7 +7,7 @@ export const contact = {
   address: ["1529 Dragon St", "Dallas, TX 75207"],
 };
 
-export const talk: Action = { label: "Let's talk", href: `mailto:${contact.email}` };
+export const talk: Action = { label: "Let's talk", href: `mailto:${contact.email}`, lead: true };
 
 export const nav: NavItem[] = [
   {
@@ -26,7 +26,14 @@ export const nav: NavItem[] = [
       { label: "Growth", href: "#approach-growth" },
     ],
   },
-  { label: "About", href: "#about" },
+  {
+    label: "About",
+    href: "#about",
+    children: [
+      { label: "Who we are", href: "#about" },
+      { label: "Our products", href: "/products" },
+    ],
+  },
   {
     label: "Work",
     href: "#work",
@@ -42,7 +49,7 @@ export const legal = "2026 The Skyline Agency LLC";
 const [services, approach, about, work] = nav;
 
 export const footerColumns: { title: string; links: Action[] }[] = [
-  { title: "Skyline", links: [about, talk] },
+  { title: "Skyline", links: [...about.children!, talk] },
   { title: "Services", links: services.children! },
   { title: "Approach", links: approach.children! },
   { title: "Work", links: work.children! },
@@ -54,5 +61,12 @@ export const footerColumns: { title: string; links: Action[] }[] = [
     ],
   },
 ];
+
+/** A homepage link as other pages need it: a bare #anchor has nothing to land on there. */
+export const toHome = <T extends NavItem>(item: T): T => ({
+  ...item,
+  href: item.href.startsWith("#") ? `/${item.href}` : item.href,
+  ...(item.children && { children: item.children.map(toHome) }),
+});
 
 export const backToTop: Action = { label: "Back to top", href: "#main" };
